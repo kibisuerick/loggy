@@ -5,9 +5,9 @@ declare(strict_types=1);
 require __DIR__ . '/bootstrap.php';
 api_require_method('GET');
 
-$packages = $pdo->query(
-    'SELECT id, name, slug, speed_mbps, price_kes, connection_fee_kes, description, is_featured
-     FROM internet_packages
+$plans = $pdo->query(
+    'SELECT id, name, slug, speed_mbps, price_kes, description, is_popular
+     FROM internet_plans
      WHERE is_active = 1
      ORDER BY sort_order ASC, id ASC'
 )->fetchAll();
@@ -19,7 +19,25 @@ $products = $pdo->query(
      ORDER BY is_featured DESC, category ASC, name ASC'
 )->fetchAll();
 
+$settingsRows = $pdo->query(
+    'SELECT setting_key, setting_value FROM site_settings'
+)->fetchAll();
+$settings = [];
+foreach ($settingsRows as $row) {
+    $settings[$row['setting_key']] = $row['setting_value'];
+}
+
+if (isset($settings['coverage_areas'])) {
+    $coverageAreas = json_decode($settings['coverage_areas'], true);
+    if (!is_array($coverageAreas)) {
+        throw new UnexpectedValueException('The configured coverage areas are invalid.');
+    }
+    $settings['coverage_areas'] = $coverageAreas;
+}
+
 api_respond([
-    'packages' => $packages,
+    'plans' => $plans,
+    'packages' => $plans,
     'products' => $products,
+    'site_settings' => $settings,
 ]);

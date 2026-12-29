@@ -23,31 +23,37 @@ if ($email !== null && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
     api_respond(['error' => 'Enter a valid email address.'], 422);
 }
 
-$packageId = $body['internet_package_id'] ?? null;
-if ($packageId !== null && (!filter_var($packageId, FILTER_VALIDATE_INT) || (int) $packageId < 1)) {
-    api_respond(['error' => 'Choose a valid internet package.'], 422);
+$planId = $body['internet_plan_id'] ?? null;
+if ($planId !== null && (!filter_var($planId, FILTER_VALIDATE_INT) || (int) $planId < 1)) {
+    api_respond(['error' => 'Choose a valid internet plan.'], 422);
 }
 
-if ($packageId !== null && $serviceType !== 'internet') {
-    api_respond(['error' => 'An internet package can only be selected for an internet request.'], 422);
+if ($planId !== null && $serviceType !== 'internet') {
+    api_respond(['error' => 'An internet plan can only be selected for an internet request.'], 422);
 }
 
-if ($packageId !== null) {
-    $packageStatement = $pdo->prepare(
-        'SELECT id FROM internet_packages WHERE id = :id AND is_active = 1'
+if ($planId !== null) {
+    $planStatement = $pdo->prepare(
+        'SELECT id FROM internet_plans WHERE id = :id AND is_active = 1'
     );
-    $packageStatement->execute(['id' => (int) $packageId]);
+    $planStatement->execute(['id' => (int) $planId]);
 
-    if ($packageStatement->fetchColumn() === false) {
-        api_respond(['error' => 'That internet package is no longer available.'], 422);
+    if ($planStatement->fetchColumn() === false) {
+        api_respond(['error' => 'That internet plan is no longer available.'], 422);
     }
+}
+
+$mpesaReference = api_text($body, 'mpesa_reference', 32);
+if ($mpesaReference !== null
+    && ($serviceType !== 'internet' || !preg_match('/^[A-Za-z0-9]{5,32}$/D', $mpesaReference))) {
+    api_respond(['error' => 'Enter a valid M-PESA transaction code for an internet request.'], 422);
 }
 
 $statement = $pdo->prepare(
     'INSERT INTO service_inquiries
-        (customer_name, email, phone, location, service_type, internet_package_id, message)
+        (customer_name, email, phone, location, service_type, internet_plan_id, mpesa_reference, message)
      VALUES
-        (:customer_name, :email, :phone, :location, :service_type, :internet_package_id, :message)'
+        (:customer_name, :email, :phone, :location, :service_type, :internet_plan_id, :mpesa_reference, :message)'
 );
 $statement->execute([
     'customer_name' => $customerName,
@@ -55,7 +61,8 @@ $statement->execute([
     'phone' => $phone,
     'location' => $location,
     'service_type' => $serviceType,
-    'internet_package_id' => $packageId === null ? null : (int) $packageId,
+    'internet_plan_id' => $planId === null ? null : (int) $planId,
+    'mpesa_reference' => $mpesaReference,
     'message' => $message,
 ]);
 

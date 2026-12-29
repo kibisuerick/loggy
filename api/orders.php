@@ -11,9 +11,24 @@ $phone = api_text($body, 'phone', 40, true);
 $email = api_text($body, 'email', 190);
 $location = api_text($body, 'delivery_location', 190);
 $notes = api_text($body, 'notes', 2000);
+$paymentMethod = api_text($body, 'payment_method', 30, true);
+$mpesaReference = api_text($body, 'mpesa_reference', 32);
 
 if ($email !== null && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
     api_respond(['error' => 'Enter a valid email address.'], 422);
+}
+
+if (!in_array($paymentMethod, ['mpesa', 'pay_on_delivery'], true)) {
+    api_respond(['error' => 'Choose M-PESA or Pay on Delivery / Installation.'], 422);
+}
+
+if ($paymentMethod === 'mpesa'
+    && ($mpesaReference === null || !preg_match('/^[A-Za-z0-9]{5,32}$/D', $mpesaReference))) {
+    api_respond(['error' => 'Enter a valid M-PESA transaction code.'], 422);
+}
+
+if ($paymentMethod === 'pay_on_delivery' && $mpesaReference !== null) {
+    api_respond(['error' => 'Remove the M-PESA transaction code when choosing Pay on Delivery / Installation.'], 422);
 }
 
 $requestedItems = $body['items'] ?? null;
@@ -69,10 +84,10 @@ $orderReference = 'CG-' . date('ymd') . '-' . strtoupper(bin2hex(random_bytes(3)
 try {
     $pdo->beginTransaction();
     $orderStatement = $pdo->prepare(
-        'INSERT INTO product_orders
-            (order_reference, customer_name, email, phone, delivery_location, notes)
+        'INSERT INTO `orders`
+            (order_reference, customer_name, email, phone, delivery_location, notes, payment_method, mpesa_reference)
          VALUES
-            (:order_reference, :customer_name, :email, :phone, :delivery_location, :notes)'
+            (:order_reference, :customer_name, :email, :phone, :delivery_location, :notes, :payment_method, :mpesa_reference)'
     );
     $orderStatement->execute([
         'order_reference' => $orderReference,
@@ -81,6 +96,8 @@ try {
         'phone' => $phone,
         'delivery_location' => $location,
         'notes' => $notes,
+        'payment_method' => $paymentMethod,
+        'mpesa_reference' => $mpesaReference,
     ]);
 
     $orderId = (int) $pdo->lastInsertId();
@@ -114,6 +131,6 @@ try {
 }
 
 api_respond([
-    'message' => 'Your product inquiry has been received.',
+    'message' => 'Your product order has been received.',
     'order_reference' => $orderReference,
 ], 201);

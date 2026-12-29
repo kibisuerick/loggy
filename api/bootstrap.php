@@ -62,7 +62,7 @@ function api_text(array $body, string $key, int $maxLength, bool $required = fal
 }
 
 try {
-    $pdo = require dirname(__DIR__) . '/config/db.php';
+    $pdo = require dirname(__DIR__) . '/db_connect.php';
 } catch (Throwable $exception) {
     error_log('Coregrazer API database connection failed: ' . $exception->getMessage());
     api_respond(['error' => 'The service is temporarily unavailable. Please try again later.'], 503);

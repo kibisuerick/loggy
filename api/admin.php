@@ -31,16 +31,17 @@ function admin_dashboard_data(PDO $pdo): array
 {
     $inquiries = $pdo->query(
         'SELECT i.id, i.customer_name, i.email, i.phone, i.location, i.service_type,
-                i.message, i.status, i.created_at, p.name AS package_name
+                i.message, i.mpesa_reference, i.status, i.created_at, p.name AS package_name
          FROM service_inquiries i
-         LEFT JOIN internet_packages p ON p.id = i.internet_package_id
+         LEFT JOIN internet_plans p ON p.id = i.internet_plan_id
          ORDER BY i.created_at DESC
          LIMIT 200'
     )->fetchAll();
 
     $orders = $pdo->query(
-        'SELECT id, order_reference, customer_name, email, phone, delivery_location, notes, status, created_at
-         FROM product_orders
+        'SELECT id, order_reference, customer_name, email, phone, delivery_location, notes,
+                payment_method, mpesa_reference, status, created_at
+         FROM `orders`
          ORDER BY created_at DESC
          LIMIT 200'
     )->fetchAll();
@@ -48,7 +49,7 @@ function admin_dashboard_data(PDO $pdo): array
     $items = $pdo->query(
         'SELECT oi.product_order_id, oi.product_name_snapshot, oi.quantity
          FROM product_order_items oi
-         INNER JOIN product_orders po ON po.id = oi.product_order_id
+         INNER JOIN `orders` po ON po.id = oi.product_order_id
          ORDER BY po.created_at DESC, oi.id ASC
          LIMIT 1000'
     )->fetchAll();
@@ -161,7 +162,7 @@ if (!in_array($status, $allowedStatuses, true)) {
 if ($action === 'update_inquiry') {
     $table = 'service_inquiries';
 } elseif ($action === 'update_order') {
-    $table = 'product_orders';
+    $table = '`orders`';
 } else {
     api_respond(['error' => 'Choose a valid admin action.'], 422);
 }

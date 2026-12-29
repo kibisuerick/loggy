@@ -26,7 +26,7 @@ if ($password === false || strlen($password) < 12 || strlen($password) > 255) {
     exit(1);
 }
 
-$pdo = require dirname(__DIR__) . '/config/db.php';
+$pdo = require dirname(__DIR__) . '/db_connect.php';
 $statement = $pdo->prepare(
     'INSERT INTO users (name, email, password_hash, role, is_active)
      VALUES (:name, :email, :password_hash, :role, 1)'
