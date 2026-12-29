@@ -30,8 +30,9 @@ function admin_require_csrf(array $body): void
 function admin_dashboard_data(PDO $pdo): array
 {
     $inquiries = $pdo->query(
-        'SELECT i.id, i.customer_name, i.email, i.phone, i.location, i.service_type,
-                i.message, i.mpesa_reference, i.status, i.created_at, p.name AS package_name
+        'SELECT i.id, i.customer_name, i.email, i.phone, i.location, i.coverage_area, i.area,
+                i.service_type, i.message, i.mpesa_reference, i.status, i.created_at,
+                p.name AS package_name
          FROM service_inquiries i
          LEFT JOIN internet_plans p ON p.id = i.internet_plan_id
          ORDER BY i.created_at DESC

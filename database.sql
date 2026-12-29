@@ -67,6 +67,8 @@ CREATE TABLE IF NOT EXISTS service_inquiries (
     email VARCHAR(190) NULL,
     phone VARCHAR(40) NOT NULL,
     location VARCHAR(190) NULL,
+    coverage_area VARCHAR(190) NULL,
+    area VARCHAR(190) NULL,
     service_type ENUM('internet', 'cctv', 'electric_fence', 'dstv', 'general') NOT NULL,
     internet_plan_id BIGINT UNSIGNED NULL,
     mpesa_reference VARCHAR(32) NULL,
@@ -80,6 +82,50 @@ CREATE TABLE IF NOT EXISTS service_inquiries (
     CONSTRAINT fk_service_inquiries_plan
         FOREIGN KEY (internet_plan_id) REFERENCES internet_plans (id)
         ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+SET @coverage_area_column_exists = (
+    SELECT COUNT(*)
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'service_inquiries'
+      AND COLUMN_NAME = 'coverage_area'
+);
+SET @coverage_area_column_migration = IF(
+    @coverage_area_column_exists = 0,
+    'ALTER TABLE service_inquiries ADD COLUMN coverage_area VARCHAR(190) NULL AFTER location',
+    'SELECT 1'
+);
+PREPARE coverage_area_column_statement FROM @coverage_area_column_migration;
+EXECUTE coverage_area_column_statement;
+DEALLOCATE PREPARE coverage_area_column_statement;
+
+SET @area_column_exists = (
+    SELECT COUNT(*)
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'service_inquiries'
+      AND COLUMN_NAME = 'area'
+);
+SET @area_column_migration = IF(
+    @area_column_exists = 0,
+    'ALTER TABLE service_inquiries ADD COLUMN area VARCHAR(190) NULL AFTER coverage_area',
+    'SELECT 1'
+);
+PREPARE area_column_statement FROM @area_column_migration;
+EXECUTE area_column_statement;
+DEALLOCATE PREPARE area_column_statement;
+
+CREATE TABLE IF NOT EXISTS coverage_neighborhoods (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    coverage_area VARCHAR(190) NOT NULL,
+    neighborhood_name VARCHAR(190) NOT NULL,
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_coverage_neighborhood (coverage_area, neighborhood_name),
+    KEY idx_coverage_neighborhoods_active (coverage_area, is_active, neighborhood_name)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `orders` (
@@ -128,6 +174,39 @@ VALUES
     ('support_email', 'support@coregrazer.co.ke'),
     ('coverage_areas', '["Ongata Rongai","Bungoma","Wangige (near Kwa Bishop stage)"]')
 ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value);
+
+INSERT INTO coverage_neighborhoods (coverage_area, neighborhood_name)
+VALUES
+    ('Ongata Rongai', 'Magadi Road'),
+    ('Ongata Rongai', 'Maasai Lodge'),
+    ('Ongata Rongai', 'Rimpa'),
+    ('Ongata Rongai', 'Nkoroi'),
+    ('Ongata Rongai', 'Kandisi'),
+    ('Ongata Rongai', 'Gataka Road'),
+    ('Ongata Rongai', 'Mayor Road'),
+    ('Ongata Rongai', 'Kware'),
+    ('Ongata Rongai', 'Laiser Hill'),
+    ('Ongata Rongai', 'Nazarene'),
+    ('Ongata Rongai', 'Fatima'),
+    ('Ongata Rongai', 'Tumaini'),
+    ('Ongata Rongai', 'Olekasasi'),
+    ('Wangige', 'Kwa Bishop Stage'),
+    ('Wangige', 'Wangige Market'),
+    ('Wangige', 'Kahuho'),
+    ('Wangige', 'Kabete'),
+    ('Wangige', 'Gitaru'),
+    ('Wangige', 'Muthure'),
+    ('Wangige', 'King''eero'),
+    ('Wangige', 'Lower Kabete'),
+    ('Bungoma', 'Bungoma Town'),
+    ('Bungoma', 'Kanduyi'),
+    ('Bungoma', 'Musikoma'),
+    ('Bungoma', 'Sang''alo'),
+    ('Bungoma', 'Kibabii'),
+    ('Bungoma', 'Khalaba'),
+    ('Bungoma', 'Marell'),
+    ('Bungoma', 'Bukembe')
+ON DUPLICATE KEY UPDATE is_active = 1;
 
 INSERT INTO internet_plans
     (name, slug, speed_mbps, price_kes, description, is_popular, sort_order)

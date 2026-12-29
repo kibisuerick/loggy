@@ -170,9 +170,10 @@
           const packageName = item.package_name ? " · " + item.package_name : "";
           const message = item.message ? '<details><summary>View message</summary><p>' + escapeHtml(item.message) + "</p></details>" : "";
           const mpesa = item.mpesa_reference ? '<small>M-PESA code: ' + escapeHtml(item.mpesa_reference) + "</small>" : "";
+          const location = [item.coverage_area, item.area].filter(Boolean).join(" · ") || item.location || "Location not provided";
           return '<article class="record"><div class="record-main"><strong>' + escapeHtml(item.customer_name) + '</strong><small>' + escapeHtml(service) + escapeHtml(packageName) + '</small><small>' + escapeHtml(dateLabel(item.created_at)) + '</small></div>' +
             '<div class="record-contact"><a href="tel:' + escapeHtml(item.phone) + '">' + escapeHtml(item.phone) + '</a>' + (item.email ? '<small><a href="mailto:' + escapeHtml(item.email) + '">' + escapeHtml(item.email) + "</a></small>" : "") + '</div>' +
-            '<div class="record-context">' + escapeHtml(item.location || "Location not provided") + mpesa + message + "</div>" +
+            '<div class="record-context">' + escapeHtml(location) + mpesa + message + "</div>" +
             statusSelect(item.status, item.id, "update_inquiry") + "</article>";
         }).join("");
       }

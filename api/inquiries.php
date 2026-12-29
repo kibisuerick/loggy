@@ -16,11 +16,23 @@ if (!in_array($serviceType, $allowedServiceTypes, true)) {
 $customerName = api_text($body, 'customer_name', 150, true);
 $phone = api_text($body, 'phone', 40, true);
 $email = api_text($body, 'email', 190);
-$location = api_text($body, 'location', 190);
+$coverageArea = api_text($body, 'coverage_area', 190, true);
+$area = api_text($body, 'area', 190, true);
 $message = api_text($body, 'message', 4000);
 
 if ($email !== null && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
     api_respond(['error' => 'Enter a valid email address.'], 422);
+}
+
+$coverageSettingsStatement = $pdo->prepare(
+    'SELECT setting_value FROM site_settings WHERE setting_key = :setting_key'
+);
+$coverageSettingsStatement->execute(['setting_key' => 'coverage_areas']);
+$coverageSettings = json_decode((string) $coverageSettingsStatement->fetchColumn(), true);
+
+if (!is_array($coverageSettings)
+    || (!in_array($coverageArea, $coverageSettings, true) && $coverageArea !== 'Other Area (Inquire)')) {
+    api_respond(['error' => 'Choose a valid coverage area.'], 422);
 }
 
 $planId = $body['internet_plan_id'] ?? null;
@@ -51,15 +63,19 @@ if ($mpesaReference !== null
 
 $statement = $pdo->prepare(
     'INSERT INTO service_inquiries
-        (customer_name, email, phone, location, service_type, internet_plan_id, mpesa_reference, message)
+        (customer_name, email, phone, location, coverage_area, area, service_type,
+         internet_plan_id, mpesa_reference, message)
      VALUES
-        (:customer_name, :email, :phone, :location, :service_type, :internet_plan_id, :mpesa_reference, :message)'
+        (:customer_name, :email, :phone, :location, :coverage_area, :area, :service_type,
+         :internet_plan_id, :mpesa_reference, :message)'
 );
 $statement->execute([
     'customer_name' => $customerName,
     'email' => $email,
     'phone' => $phone,
-    'location' => $location,
+    'location' => $coverageArea . ' — ' . $area,
+    'coverage_area' => $coverageArea,
+    'area' => $area,
     'service_type' => $serviceType,
     'internet_plan_id' => $planId === null ? null : (int) $planId,
     'mpesa_reference' => $mpesaReference,

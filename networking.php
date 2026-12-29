@@ -239,6 +239,12 @@
     .field label { color: #39445f; font-size: .74rem; font-weight: 750; }
     .field input, .field select, .field textarea { width: 100%; min-height: 44px; border: 1px solid #dfe3ed; border-radius: 11px; padding: 10px 12px; background: white; color: var(--ink); font-size: .86rem; }
     .field textarea { min-height: 86px; resize: vertical; }
+    .area-autocomplete-field { position: relative; z-index: 3; align-self: start; }
+    .area-suggestions { position: absolute; z-index: 30; top: calc(100% + 5px); right: 0; left: 0; max-height: 220px; overflow: auto; border: 1px solid #dfe3ed; border-radius: 12px; background: #fff; box-shadow: 0 14px 34px rgba(19, 32, 62, .16); }
+    .area-suggestion { display: block; width: 100%; border: 0; padding: 10px 13px; background: #fff; color: var(--ink); font-size: .84rem; text-align: left; cursor: pointer; }
+    .area-suggestion:hover, .area-suggestion.active { background: #eef2ff; color: var(--blue); }
+    .area-suggestions-empty { padding: 11px 13px; color: var(--muted); font-size: .78rem; line-height: 1.45; }
+    [hidden] { display: none !important; }
     .payment-note { border: 1px solid #dfe8cb; border-radius: 12px; padding: 12px 14px; background: #f7fbeF; color: #364524; font-size: .8rem; }
     .payment-note strong { display: block; color: #27351b; font-size: .84rem; }
     .payment-note p { margin: 4px 0 0; color: #61704f; line-height: 1.5; }
@@ -647,8 +653,12 @@
           <div class="field"><label for="service-name">Your name *</label><input id="service-name" name="customer_name" autocomplete="name" maxlength="150" required></div>
           <div class="field"><label for="service-phone">Phone number *</label><input id="service-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" required></div>
           <div class="field"><label for="service-email">Email (optional)</label><input id="service-email" name="email" type="email" autocomplete="email" maxlength="190"></div>
-          <div class="field"><label for="service-location">Coverage area</label><select id="service-location" name="location"><option value="">Select your area</option><option>Ongata Rongai</option><option>Bungoma</option><option>Wangige (near Kwa Bishop stage)</option><option>Other Area (Inquire)</option></select></div>
-          <div class="field" id="other-area-field" hidden><label for="other-area">Enter your area *</label><input id="other-area" name="other_area" maxlength="190" placeholder="Town or neighborhood"></div>
+          <div class="field"><label for="service-coverage-area">Coverage area *</label><select id="service-coverage-area" name="coverage_area" required><option value="">Select your area</option><option>Ongata Rongai</option><option>Bungoma</option><option>Wangige (near Kwa Bishop stage)</option><option>Other Area (Inquire)</option></select></div>
+          <div class="field area-autocomplete-field" id="other-area-field" hidden>
+            <label for="other-area">Enter your area *</label>
+            <input id="other-area" name="area" maxlength="190" placeholder="Town or neighborhood" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="area-suggestions" aria-activedescendant="">
+            <div class="area-suggestions" id="area-suggestions" role="listbox" aria-label="Neighborhood suggestions" hidden></div>
+          </div>
           <div class="field full"><label for="service-type">What are you interested in? *</label><select id="service-type" name="service_type" required><option value="internet">Fiber internet / coverage</option><option value="cctv">CCTV installation</option><option value="electric_fence">Electric fencing</option><option value="dstv">DStv installation</option><option value="general">Something else</option></select></div>
           <div class="payment-note full" id="plan-payment-instructions" hidden>
             <strong>M-PESA Send Money to <span data-mpesa-number>0725012894</span></strong>
@@ -700,7 +710,7 @@
     (function () {
       "use strict";
 
-      const state = { plans: [], products: [], siteSettings: {}, cart: new Map() };
+      const state = { plans: [], products: [], siteSettings: {}, cart: new Map(), neighborhoodRequest: null, neighborhoodTimer: null, activeSuggestionIndex: -1 };
       const packageGrid = document.getElementById("package-grid");
       const productGrid = document.getElementById("product-grid");
       const categoryFilter = document.getElementById("category-filter");
@@ -770,7 +780,7 @@
         document.getElementById("coverage-areas").innerHTML = validAreas.map(function (area) {
           return "<li>" + escapeHtml(area) + "</li>";
         }).join("");
-        const locationSelect = document.getElementById("service-location");
+        const locationSelect = document.getElementById("service-coverage-area");
         locationSelect.innerHTML = '<option value="">Select your area</option>' +
           validAreas.map(function (area) {
             return '<option value="' + escapeHtml(area) + '">' + escapeHtml(area) + "</option>";
@@ -971,13 +981,15 @@
       function updateServiceFields() {
         const isInternet = document.getElementById("service-type").value === "internet";
         if (!isInternet) document.getElementById("selected-plan").value = "";
-        const isOtherArea = document.getElementById("service-location").value === "Other Area (Inquire)";
+        const coverageArea = document.getElementById("service-coverage-area").value;
+        const hasCoverageArea = coverageArea !== "";
+        const isOtherArea = coverageArea === "Other Area (Inquire)";
         const otherAreaField = document.getElementById("other-area-field");
         const otherAreaInput = document.getElementById("other-area");
-        otherAreaField.hidden = !isOtherArea;
-        otherAreaInput.required = isOtherArea;
-        otherAreaInput.disabled = !isOtherArea;
-        if (!isOtherArea) otherAreaInput.value = "";
+        otherAreaField.hidden = !hasCoverageArea;
+        otherAreaInput.required = hasCoverageArea;
+        otherAreaInput.disabled = !hasCoverageArea;
+        otherAreaInput.placeholder = isOtherArea ? "Enter your town or neighborhood" : "Town or neighborhood";
 
         const showPaymentInstructions = isInternet
           && document.getElementById("selected-plan").value !== "";
@@ -985,6 +997,71 @@
         const referenceInput = document.getElementById("service-mpesa-reference");
         instructions.hidden = !showPaymentInstructions;
         referenceInput.disabled = !showPaymentInstructions;
+      }
+
+      function closeNeighborhoodSuggestions() {
+        const input = document.getElementById("other-area");
+        const suggestions = document.getElementById("area-suggestions");
+        suggestions.hidden = true;
+        input.setAttribute("aria-expanded", "false");
+        input.removeAttribute("aria-activedescendant");
+        state.activeSuggestionIndex = -1;
+      }
+
+      function renderNeighborhoodSuggestions(items, message) {
+        const suggestions = document.getElementById("area-suggestions");
+        state.activeSuggestionIndex = -1;
+        if (!items.length) {
+          suggestions.innerHTML = '<div class="area-suggestions-empty" role="status">' + escapeHtml(message || "No matching suggestions. You can keep typing your area.") + "</div>";
+        } else {
+          suggestions.innerHTML = items.map(function (item, index) {
+            return '<div class="area-suggestion" id="area-suggestion-' + index + '" role="option" aria-selected="false" data-suggestion-index="' + index + '">' + escapeHtml(item) + "</div>";
+          }).join("");
+        }
+        suggestions.hidden = false;
+        document.getElementById("other-area").setAttribute("aria-expanded", "true");
+      }
+
+      async function loadNeighborhoodSuggestions(query) {
+        if (state.neighborhoodRequest) state.neighborhoodRequest.abort();
+        const coverageArea = document.getElementById("service-coverage-area").value;
+        if (!coverageArea || coverageArea === "Other Area (Inquire)") {
+          closeNeighborhoodSuggestions();
+          return;
+        }
+
+        state.neighborhoodRequest = new AbortController();
+        const parameters = new URLSearchParams({ coverage_area: coverageArea, q: query });
+        try {
+          const result = await requestJson("get_neighborhoods.php?" + parameters.toString(), {
+            headers: { "Accept": "application/json" },
+            signal: state.neighborhoodRequest.signal
+          });
+          renderNeighborhoodSuggestions(Array.isArray(result.suggestions) ? result.suggestions : []);
+        } catch (error) {
+          if (error.name === "AbortError") return;
+          renderNeighborhoodSuggestions([], "Suggestions could not be loaded. You can still enter your area.");
+        }
+      }
+
+      function selectNeighborhoodSuggestion(value) {
+        document.getElementById("other-area").value = value;
+        closeNeighborhoodSuggestions();
+      }
+
+      function setActiveNeighborhoodSuggestion(index) {
+        const suggestions = document.getElementById("area-suggestions");
+        const options = Array.from(suggestions.querySelectorAll("[data-suggestion-index]"));
+        if (!options.length) return;
+        state.activeSuggestionIndex = (index + options.length) % options.length;
+        options.forEach(function (option, optionIndex) {
+          const isActive = optionIndex === state.activeSuggestionIndex;
+          option.classList.toggle("active", isActive);
+          option.setAttribute("aria-selected", String(isActive));
+        });
+        const active = options[state.activeSuggestionIndex];
+        document.getElementById("other-area").setAttribute("aria-activedescendant", active.id);
+        active.scrollIntoView({ block: "nearest" });
       }
 
       function updateOrderPaymentFields() {
@@ -998,7 +1075,52 @@
       }
 
       document.getElementById("service-type").addEventListener("change", updateServiceFields);
-      document.getElementById("service-location").addEventListener("change", updateServiceFields);
+      document.getElementById("service-coverage-area").addEventListener("change", function () {
+        window.clearTimeout(state.neighborhoodTimer);
+        document.getElementById("other-area").value = "";
+        closeNeighborhoodSuggestions();
+        updateServiceFields();
+        if (this.value && this.value !== "Other Area (Inquire)") {
+          loadNeighborhoodSuggestions("");
+        }
+      });
+      document.getElementById("other-area").addEventListener("focus", function () {
+        loadNeighborhoodSuggestions(this.value.trim());
+      });
+      document.getElementById("other-area").addEventListener("input", function () {
+        window.clearTimeout(state.neighborhoodTimer);
+        const query = this.value.trim();
+        state.neighborhoodTimer = window.setTimeout(function () {
+          loadNeighborhoodSuggestions(query);
+        }, 180);
+      });
+      document.getElementById("other-area").addEventListener("keydown", function (event) {
+        const suggestions = document.getElementById("area-suggestions");
+        if (event.key === "Escape") {
+          closeNeighborhoodSuggestions();
+          return;
+        }
+        if (event.key === "ArrowDown" && !suggestions.hidden) {
+          event.preventDefault();
+          setActiveNeighborhoodSuggestion(state.activeSuggestionIndex + 1);
+        } else if (event.key === "ArrowUp" && !suggestions.hidden) {
+          event.preventDefault();
+          setActiveNeighborhoodSuggestion(state.activeSuggestionIndex < 0
+            ? suggestions.querySelectorAll("[data-suggestion-index]").length - 1
+            : state.activeSuggestionIndex - 1);
+        } else if (event.key === "Enter" && !suggestions.hidden && state.activeSuggestionIndex >= 0) {
+          event.preventDefault();
+          const active = suggestions.querySelector('[data-suggestion-index="' + state.activeSuggestionIndex + '"]');
+          if (active) selectNeighborhoodSuggestion(active.textContent);
+        }
+      });
+      document.getElementById("area-suggestions").addEventListener("click", function (event) {
+        const option = event.target.closest("[data-suggestion-index]");
+        if (option) selectNeighborhoodSuggestion(option.textContent);
+      });
+      document.addEventListener("click", function (event) {
+        if (!event.target.closest(".area-autocomplete-field")) closeNeighborhoodSuggestions();
+      });
       document.getElementById("order-payment-method").addEventListener("change", updateOrderPaymentFields);
 
       serviceForm.addEventListener("submit", async function (event) {
@@ -1011,10 +1133,6 @@
         const formData = new FormData(serviceForm);
         const payload = Object.fromEntries(formData.entries());
         if (!payload.internet_plan_id) delete payload.internet_plan_id;
-        if (payload.location === "Other Area (Inquire)") {
-          payload.location = payload.other_area;
-        }
-        delete payload.other_area;
         try {
           const result = await requestJson("api/inquiries.php", {
             method: "POST",
@@ -1024,6 +1142,7 @@
           status.textContent = result.message;
           serviceForm.reset();
           document.getElementById("selected-plan").value = "";
+          closeNeighborhoodSuggestions();
           updateServiceFields();
           window.setTimeout(function () { if (serviceDialog.open) serviceDialog.close(); }, 1800);
         } catch (error) {
