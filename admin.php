@@ -13,7 +13,7 @@ $roleLabel = ucwords(str_replace('_', ' ', (string) $adminUser['role']));
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101a35">
   <meta name="robots" content="noindex, nofollow">
-  <title>Admin | Coregrazer Technologies</title>
+  <title>Team Workspace | Coregrazer Technologies</title>
   <style>
     :root { color-scheme: light; --ink: #17213a; --muted: #64708a; --navy: #101a35; --blue: #3058e8; --paper: #f5f7fb; --line: #e4e8f0; --green: #2f731e; --amber: #92610c; --red: #a13737; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     * { box-sizing: border-box; }
@@ -75,13 +75,13 @@ $roleLabel = ucwords(str_replace('_', ' ', (string) $adminUser['role']));
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="networking.php"><span class="brand-mark" aria-hidden="true">C</span><span>Coregrazer<small>Admin console</small></span></a>
+      <a class="brand" href="networking.php"><span class="brand-mark" aria-hidden="true">C</span><span>Coregrazer<small>Team workspace</small></span></a>
       <div class="top-actions">
         <span id="account-name"><?= htmlspecialchars((string) $adminUser['full_name'], ENT_QUOTES, 'UTF-8') ?></span>
         <span class="role-badge"><?= htmlspecialchars($roleLabel, ENT_QUOTES, 'UTF-8') ?></span>
         <form method="post" action="logout.php">
           <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(auth_csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
-          <button type="submit">Logout</button>
+          <button type="submit">Sign out</button>
         </form>
       </div>
     </div>
@@ -89,16 +89,16 @@ $roleLabel = ucwords(str_replace('_', ' ', (string) $adminUser['role']));
 
   <main id="dashboard-view">
     <div class="page-heading">
-      <div><p class="eyebrow">Coregrazer team</p><h1>Request queue</h1><p>Review incoming service requests and product orders, then keep their status up to date.</p></div>
+      <div><p class="eyebrow">Your team workspace</p><h1>Customer requests</h1><p>Here is what has come in so far. Review service requests and gear orders, then update each one as your team follows through.</p></div>
     </div>
     <div class="summary-grid" id="summary-grid" aria-live="polite"></div>
     <p class="notice" id="dashboard-error" role="alert" hidden></p>
     <section class="section-card" aria-labelledby="inquiries-heading">
-      <div class="section-head"><h2 id="inquiries-heading">Service inquiries</h2><span id="inquiry-count"></span></div>
+      <div class="section-head"><h2 id="inquiries-heading">Service requests</h2><span id="inquiry-count"></span></div>
       <div class="records" id="inquiry-records" aria-live="polite"></div>
     </section>
     <section class="section-card" aria-labelledby="orders-heading">
-      <div class="section-head"><h2 id="orders-heading">Product orders</h2><span id="order-count"></span></div>
+      <div class="section-head"><h2 id="orders-heading">Gear orders</h2><span id="order-count"></span></div>
       <div class="records" id="order-records" aria-live="polite"></div>
     </section>
   </main>
@@ -125,10 +125,10 @@ $roleLabel = ucwords(str_replace('_', ' ', (string) $adminUser['role']));
         try {
           payload = await response.json();
         } catch (error) {
-          throw new Error("The server returned an unreadable response.");
+          throw new Error("We could not read the server's reply. Please try again.");
         }
         if (!response.ok) {
-          const failure = new Error(payload.error || "Something went wrong. Please try again.");
+          const failure = new Error(payload.error || "We could not complete that just now. Please try again.");
           failure.status = response.status;
           throw failure;
         }
@@ -140,23 +140,24 @@ $roleLabel = ucwords(str_replace('_', ' ', (string) $adminUser['role']));
           return '<option value="' + item + '"' + (item === status ? " selected" : "") + ">" + item[0].toUpperCase() + item.slice(1) + "</option>";
         }).join("");
         return '<div class="record-status"><span class="status-pill ' + escapeHtml(status) + '">' + escapeHtml(status) + '</span>' +
-          '<select aria-label="Change status"><option value="">Change status…</option>' + options + '</select>' +
-          '<button type="button" data-update="' + escapeHtml(action) + '" data-id="' + escapeHtml(id) + '">Save status</button></div>';
+          '<select aria-label="Choose a status"><option value="">Choose a status…</option>' + options + '</select>' +
+          '<button type="button" data-update="' + escapeHtml(action) + '" data-id="' + escapeHtml(id) + '">Save update</button></div>';
       }
 
       function renderInquiries(inquiries) {
-        document.getElementById("inquiry-count").textContent = inquiries.length + (inquiries.length === 200 ? "+" : "") + " recent";
+        const inquiryTotal = inquiries.length + (inquiries.length === 200 ? "+" : "");
+        document.getElementById("inquiry-count").textContent = inquiryTotal + (inquiries.length === 1 ? " recent request" : " recent requests");
         const records = document.getElementById("inquiry-records");
         if (!inquiries.length) {
-          records.innerHTML = '<div class="empty">No service inquiries yet.</div>';
+          records.innerHTML = '<div class="empty">No service requests yet. New customer requests will show up here.</div>';
           return;
         }
         records.innerHTML = inquiries.map(function (item) {
           const service = String(item.service_type || "").replace(/_/g, " ");
           const packageName = item.package_name ? " · " + item.package_name : "";
-          const message = item.message ? '<details><summary>View message</summary><p>' + escapeHtml(item.message) + "</p></details>" : "";
+          const message = item.message ? '<details><summary>Read customer note</summary><p>' + escapeHtml(item.message) + "</p></details>" : "";
           const mpesa = item.mpesa_reference ? '<small>M-PESA code: ' + escapeHtml(item.mpesa_reference) + "</small>" : "";
-          const location = [item.coverage_area, item.area].filter(Boolean).join(" · ") || item.location || "Location not provided";
+          const location = [item.coverage_area, item.area].filter(Boolean).join(" · ") || item.location || "No location shared";
           return '<article class="record"><div class="record-main"><strong>' + escapeHtml(item.customer_name) + '</strong><small>' + escapeHtml(service) + escapeHtml(packageName) + '</small><small>' + escapeHtml(dateLabel(item.created_at)) + '</small></div>' +
             '<div class="record-contact"><a href="tel:' + escapeHtml(item.phone) + '">' + escapeHtml(item.phone) + '</a>' + (item.email ? '<small><a href="mailto:' + escapeHtml(item.email) + '">' + escapeHtml(item.email) + "</a></small>" : "") + '</div>' +
             '<div class="record-context">' + escapeHtml(location) + mpesa + message + "</div>" +
@@ -165,24 +166,25 @@ $roleLabel = ucwords(str_replace('_', ' ', (string) $adminUser['role']));
       }
 
       function renderOrders(orders) {
-        document.getElementById("order-count").textContent = orders.length + (orders.length === 200 ? "+" : "") + " recent";
+        const orderTotal = orders.length + (orders.length === 200 ? "+" : "");
+        document.getElementById("order-count").textContent = orderTotal + (orders.length === 1 ? " recent order" : " recent orders");
         const records = document.getElementById("order-records");
         if (!orders.length) {
-          records.innerHTML = '<div class="empty">No product orders yet.</div>';
+          records.innerHTML = '<div class="empty">No gear orders yet. Orders will appear here as customers check out.</div>';
           return;
         }
         records.innerHTML = orders.map(function (item) {
           const products = Array.isArray(item.items) ? item.items.map(function (product) {
             return escapeHtml(product.name) + " × " + escapeHtml(product.quantity);
           }).join(", ") : "";
-          const notes = item.notes ? '<details><summary>View notes</summary><p>' + escapeHtml(item.notes) + "</p></details>" : "";
+          const notes = item.notes ? '<details><summary>Read order notes</summary><p>' + escapeHtml(item.notes) + "</p></details>" : "";
           const paymentMethod = item.payment_method === "mpesa" ? "M-PESA Send Money" : "Pay on Delivery / Installation";
           const payment = '<small>Payment: ' + escapeHtml(paymentMethod) + "</small>";
           const mpesa = item.mpesa_reference ? '<small>M-PESA code: ' + escapeHtml(item.mpesa_reference) + "</small>" : "";
           const delivery = [item.coverage_area, item.delivery_address].filter(Boolean).join(" — ") || item.delivery_location;
           return '<article class="record"><div class="record-main"><strong>' + escapeHtml(item.customer_name) + '</strong><small>' + escapeHtml(item.order_reference) + '</small><small>' + escapeHtml(dateLabel(item.created_at)) + '</small></div>' +
             '<div class="record-contact"><a href="tel:' + escapeHtml(item.phone) + '">' + escapeHtml(item.phone) + '</a>' + (item.email ? '<small><a href="mailto:' + escapeHtml(item.email) + '">' + escapeHtml(item.email) + "</a></small>" : "") + '</div>' +
-            '<div class="record-context">' + escapeHtml(delivery || "Delivery area not provided") + payment + mpesa + (products ? "<small>" + products + "</small>" : "") + notes + "</div>" +
+            '<div class="record-context">' + escapeHtml(delivery || "No delivery details shared") + payment + mpesa + (products ? "<small>" + products + "</small>" : "") + notes + "</div>" +
             statusSelect(item.status, item.id, "update_order") + "</article>";
         }).join("");
       }
@@ -193,9 +195,9 @@ $roleLabel = ucwords(str_replace('_', ' ', (string) $adminUser['role']));
         const pending = inquiries.filter(function (item) { return item.status === "pending"; }).length +
           orders.filter(function (item) { return item.status === "pending"; }).length;
         document.getElementById("summary-grid").innerHTML =
-          '<div class="summary-card"><span>Pending follow-ups</span><strong>' + pending + "</strong></div>" +
-          '<div class="summary-card"><span>Service inquiries</span><strong>' + inquiries.length + (inquiries.length === 200 ? "+" : "") + "</strong></div>" +
-          '<div class="summary-card"><span>Product orders</span><strong>' + orders.length + (orders.length === 200 ? "+" : "") + "</strong></div>";
+          '<div class="summary-card"><span>Awaiting follow-up</span><strong>' + pending + "</strong></div>" +
+          '<div class="summary-card"><span>Service requests</span><strong>' + inquiries.length + (inquiries.length === 200 ? "+" : "") + "</strong></div>" +
+          '<div class="summary-card"><span>Gear orders</span><strong>' + orders.length + (orders.length === 200 ? "+" : "") + "</strong></div>";
         renderInquiries(inquiries);
         renderOrders(orders);
       }
@@ -222,7 +224,7 @@ $roleLabel = ucwords(str_replace('_', ' ', (string) $adminUser['role']));
         const record = button.closest(".record");
         const status = record.querySelector("select").value;
         if (!status) {
-          document.getElementById("dashboard-error").textContent = "Choose a status before saving.";
+          document.getElementById("dashboard-error").textContent = "Choose a status before saving this update.";
           document.getElementById("dashboard-error").hidden = false;
           return;
         }
