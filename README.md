@@ -7,7 +7,12 @@ The public website is `networking.php` (the previous `networking.html` URL redir
 1. Start Apache and MySQL, then import `database.sql` into MySQL. The connection defaults to XAMPP's `127.0.0.1` / `coregrazer_db` / `root` / empty password only for loopback requests and CLI. If `coregrazer_db` is missing, the local root connection creates it; import `database.sql` to create and seed the application tables.
 2. For a non-default local MySQL setup or deployment, configure `DB_HOST`, `DB_NAME`, `DB_USER`, and `DB_PASS` in Apache. Environment values override the local defaults; missing values outside loopback requests are an explicit configuration error. Do not commit real database credentials to the repository.
 3. Restart Apache after changing its environment.
-4. Create the first admin account from PowerShell. Set `DB_HOST`, `DB_NAME`, `DB_USER`, and `DB_PASS` in that process if they differ from the local defaults. Set `ADMIN_INITIAL_PASSWORD` to a unique password of at least 12 characters for the command, then remove it from the process environment:
+4. Open `http://localhost/loggy/login.php` to sign in to the team console. The authentication bootstrap creates `admin_users` and seeds the initial super admin if the table is empty:
+   - Email: `kibisuerick20@gmail.com`
+   - Temporary password: `Coregrazer@2026`
+   - **Change the temporary password after the first login.**
+
+   To create or reset a super admin from PowerShell, set `DB_HOST`, `DB_NAME`, `DB_USER`, and `DB_PASS` if they differ from the local defaults. Set `ADMIN_INITIAL_PASSWORD` to a unique password of at least 12 characters for the command, then remove it from the process environment:
 
    ```powershell
    $secure = Read-Host "Initial admin password" -AsSecureString
@@ -22,7 +27,7 @@ The public website is `networking.php` (the previous `networking.html` URL redir
    }
    ```
 
-5. Open `http://localhost/loggy/networking.php`. The team request queue is at `http://localhost/loggy/admin.php` (the previous `.html` URLs redirect for compatibility).
+5. Open `http://localhost/loggy/networking.php`. The protected team request queue is at `http://localhost/loggy/admin.php` (the previous `.html` URLs redirect for compatibility). Admin roles are `super_admin`, `sales_billing`, and `technician`; inactive accounts are denied on every authenticated request.
 
 The API endpoints are `api/catalog.php`, `api/inquiries.php`, the root-level `get_neighborhoods.php`, `api/orders.php`, `api/notifications.php`, and the session-protected `api/admin.php`. The database seed includes the official phone and M-PESA Send Money number (`0759506718`), contact email (`kibisuerick20@gmail.com`), coverage areas and their neighborhood suggestions, and four monthly fiber plans. Callback submissions store both `coverage_area` and the selected or custom `area` in `service_inquiries`. Product checkout saves an order, payment choice, optional M-PESA transaction code, delivery zone, and address to `orders` and `product_order_items`; it does not process payments online. WhatsApp actions only open after the corresponding record is saved.
 

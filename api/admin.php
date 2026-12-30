@@ -3,30 +3,9 @@
 declare(strict_types=1);
 
 require __DIR__ . '/bootstrap.php';
+require dirname(__DIR__) . '/auth_guard.php';
+$adminUser = require_login(true);
 api_ensure_checkout_schema($pdo);
-
-session_name('coregrazer_admin');
-session_set_cookie_params([
-    'httponly' => true,
-    'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
-    'samesite' => 'Strict',
-]);
-session_start();
-
-function admin_is_authenticated(): bool
-{
-    return isset($_SESSION['admin_user_id']);
-}
-
-function admin_require_csrf(array $body): void
-{
-    $providedToken = $body['csrf_token'] ?? null;
-    $sessionToken = $_SESSION['csrf_token'] ?? null;
-
-    if (!is_string($providedToken) || !is_string($sessionToken) || !hash_equals($sessionToken, $providedToken)) {
-        api_respond(['error' => 'Your session has expired. Refresh the page and try again.'], 403);
-    }
-}
 
 function admin_dashboard_data(PDO $pdo): array
 {
@@ -76,20 +55,12 @@ function admin_dashboard_data(PDO $pdo): array
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    if (!admin_is_authenticated()) {
-        api_respond(['error' => 'Sign in to view the admin dashboard.'], 401);
-    }
-
-    if (!isset($_SESSION['csrf_token'])) {
-        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-    }
-
     api_respond([
         'user' => [
-            'name' => $_SESSION['admin_name'],
-            'role' => $_SESSION['admin_role'],
+            'name' => $adminUser['full_name'],
+            'role' => $adminUser['role'],
         ],
-        'csrf_token' => $_SESSION['csrf_token'],
+        'csrf_token' => auth_csrf_token(),
         'data' => admin_dashboard_data($pdo),
     ]);
 }
@@ -98,71 +69,8 @@ api_require_method('POST');
 $body = api_read_json();
 $action = $body['action'] ?? null;
 
-if ($action === 'login') {
-    $email = api_text($body, 'email', 190, true);
-    $password = $body['password'] ?? null;
-
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)
-        || !is_string($password)
-        || $password === ''
-        || strlen($password) > 255) {
-        api_respond(['error' => 'Enter a valid email address and password.'], 422);
-    }
-
-    $now = time();
-    $attempts = isset($_SESSION['login_attempts']) && is_array($_SESSION['login_attempts'])
-        ? $_SESSION['login_attempts']
-        : [];
-    $attempts = array_values(array_filter($attempts, static function ($timestamp) use ($now): bool {
-        return is_int($timestamp) && $timestamp >= $now - 900;
-    }));
-    if (count($attempts) >= 5) {
-        $_SESSION['login_attempts'] = $attempts;
-        api_respond(['error' => 'Too many sign-in attempts. Wait 15 minutes and try again.'], 429);
-    }
-
-    $statement = $pdo->prepare(
-        'SELECT id, name, email, password_hash, role
-         FROM users
-         WHERE email = :email AND is_active = 1
-         LIMIT 1'
-    );
-    $statement->execute(['email' => $email]);
-    $user = $statement->fetch();
-
-    if ($user === false || !password_verify($password, $user['password_hash'])) {
-        $attempts[] = $now;
-        $_SESSION['login_attempts'] = $attempts;
-        api_respond(['error' => 'The email or password is incorrect.'], 401);
-    }
-
-    session_regenerate_id(true);
-    $_SESSION['login_attempts'] = [];
-    $_SESSION['admin_user_id'] = (int) $user['id'];
-    $_SESSION['admin_name'] = $user['name'];
-    $_SESSION['admin_role'] = $user['role'];
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-
-    api_respond([
-        'message' => 'Signed in successfully.',
-        'csrf_token' => $_SESSION['csrf_token'],
-        'user' => [
-            'name' => $user['name'],
-            'role' => $user['role'],
-        ],
-    ]);
-}
-
-if (!admin_is_authenticated()) {
-    api_respond(['error' => 'Sign in to continue.'], 401);
-}
-
-admin_require_csrf($body);
-
-if ($action === 'logout') {
-    $_SESSION = [];
-    session_destroy();
-    api_respond(['message' => 'Signed out.']);
+if (!auth_require_csrf(is_string($body['csrf_token'] ?? null) ? $body['csrf_token'] : null)) {
+    api_respond(['error' => 'Your session has expired. Refresh the page and try again.'], 403);
 }
 
 $status = $body['status'] ?? null;

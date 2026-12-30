@@ -1,3 +1,11 @@
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/auth_guard.php';
+$adminUser = require_login();
+$roleLabel = ucwords(str_replace('_', ' ', (string) $adminUser['role']));
+?>
 <!doctype html>
 <html lang="en">
 <head>
@@ -19,6 +27,8 @@
     .brand-mark { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 12px; background: var(--blue); color: white; font-size: 1.15rem; }
     .brand small { display: block; color: #b6bfd5; font-size: .6rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
     .top-actions { display: flex; align-items: center; gap: 17px; color: #cbd1e0; font-size: .8rem; }
+    .top-actions form { margin: 0; }
+    .role-badge { border: 1px solid rgba(255,255,255,.22); border-radius: 999px; padding: 5px 9px; color: #d4e2ff; font-size: .68rem; font-weight: 800; text-transform: capitalize; }
     .top-actions button { border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: 8px 13px; background: transparent; color: white; font-weight: 700; cursor: pointer; }
     .top-actions button:hover { background: rgba(255,255,255,.1); }
     main { width: min(1220px, calc(100% - 48px)); margin: 38px auto 60px; }
@@ -55,21 +65,10 @@
     .status-pill.completed { background: #e9f5e4; color: var(--green); }
     .empty { padding: 24px 20px; color: var(--muted); font-size: .84rem; text-align: center; }
     .notice { margin: 14px 0; border-radius: 11px; padding: 12px 14px; background: #fff3f3; color: var(--red); font-size: .82rem; }
-    .login-wrap { display: grid; min-height: calc(100vh - 72px); place-items: center; padding: 35px 18px; }
-    .login-card { width: min(420px, 100%); border: 1px solid var(--line); border-radius: 20px; padding: 29px; background: white; box-shadow: 0 18px 60px rgba(22, 38, 82, .09); }
-    .login-card h1 { font-size: 1.8rem; }
-    .login-card > p { margin: 9px 0 23px; color: var(--muted); font-size: .85rem; }
-    .field { display: grid; gap: 6px; margin: 14px 0; }
-    .field label { color: #39445f; font-size: .76rem; font-weight: 750; }
-    .field input { min-height: 45px; border: 1px solid #dfe3ed; border-radius: 10px; padding: 10px 12px; }
-    .primary-button { width: 100%; min-height: 45px; margin-top: 7px; font-size: .84rem; }
-    .login-status { min-height: 20px; margin: 11px 0 0; color: var(--red); font-size: .8rem; }
-    .login-footer { margin-top: 17px; color: var(--muted); font-size: .72rem; text-align: center; }
-    .login-footer a { color: var(--blue); font-weight: 700; }
     [hidden] { display: none !important; }
     :focus-visible { outline: 3px solid #9aabfa; outline-offset: 3px; }
     @media (max-width: 900px) { .record { grid-template-columns: 1fr 1fr; gap: 14px; } .record-status { grid-column: 2; grid-row: 1 / span 2; } .record-context { grid-column: 1 / -1; } }
-    @media (max-width: 560px) { .topbar-inner { min-height: 64px; padding-inline: 16px; } .top-actions { gap: 9px; font-size: .7rem; } .top-actions button { padding: 7px 10px; } main { width: calc(100% - 28px); margin-top: 25px; } .page-heading { align-items: flex-start; flex-direction: column; } .summary-grid { gap: 8px; } .summary-card { padding: 13px; } .summary-card strong { font-size: 1.5rem; } .summary-card span { font-size: .68rem; } .section-head { padding: 15px; } .record { grid-template-columns: 1fr auto; gap: 10px; padding: 15px; } .record-main { grid-column: 1; } .record-status { grid-column: 2; grid-row: 1 / span 2; min-width: 125px; } .record-contact { grid-column: 1; } .record-context { grid-column: 1 / -1; } .login-card { padding: 23px; } }
+    @media (max-width: 560px) { .topbar-inner { min-height: 64px; padding-inline: 16px; } .top-actions { gap: 9px; font-size: .7rem; } .top-actions button { padding: 7px 10px; } main { width: calc(100% - 28px); margin-top: 25px; } .page-heading { align-items: flex-start; flex-direction: column; } .summary-grid { gap: 8px; } .summary-card { padding: 13px; } .summary-card strong { font-size: 1.5rem; } .summary-card span { font-size: .68rem; } .section-head { padding: 15px; } .record { grid-template-columns: 1fr auto; gap: 10px; padding: 15px; } .record-main { grid-column: 1; } .record-status { grid-column: 2; grid-row: 1 / span 2; min-width: 125px; } .record-contact { grid-column: 1; } .record-context { grid-column: 1 / -1; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
   </style>
 </head>
@@ -77,27 +76,18 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="networking.php"><span class="brand-mark" aria-hidden="true">C</span><span>Coregrazer<small>Admin console</small></span></a>
-      <div class="top-actions" id="account-actions" hidden>
-        <span id="account-name"></span>
-        <button type="button" id="logout-button">Sign out</button>
+      <div class="top-actions">
+        <span id="account-name"><?= htmlspecialchars((string) $adminUser['full_name'], ENT_QUOTES, 'UTF-8') ?></span>
+        <span class="role-badge"><?= htmlspecialchars($roleLabel, ENT_QUOTES, 'UTF-8') ?></span>
+        <form method="post" action="logout.php">
+          <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(auth_csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
+          <button type="submit">Logout</button>
+        </form>
       </div>
     </div>
   </header>
 
-  <section class="login-wrap" id="login-view">
-    <form class="login-card" id="login-form">
-      <p class="eyebrow">Team access</p>
-      <h1>Welcome back.</h1>
-      <p>Sign in to review customer requests and product inquiries.</p>
-      <div class="field"><label for="login-email">Work email</label><input id="login-email" name="email" type="email" autocomplete="username" maxlength="190" required></div>
-      <div class="field"><label for="login-password">Password</label><input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="255" required></div>
-      <button class="primary-button" id="login-submit" type="submit">Sign in</button>
-      <p class="login-status" id="login-status" role="status" aria-live="polite"></p>
-      <div class="login-footer"><a href="networking.php">← Back to the website</a></div>
-    </form>
-  </section>
-
-  <main id="dashboard-view" hidden>
+  <main id="dashboard-view">
     <div class="page-heading">
       <div><p class="eyebrow">Coregrazer team</p><h1>Request queue</h1><p>Review incoming service requests and product orders, then keep their status up to date.</p></div>
     </div>
@@ -116,11 +106,7 @@
   <script>
     (function () {
       "use strict";
-      const state = { csrfToken: "", user: null };
-      const loginView = document.getElementById("login-view");
-      const dashboardView = document.getElementById("dashboard-view");
-      const loginForm = document.getElementById("login-form");
-      const loginStatus = document.getElementById("login-status");
+      const state = { csrfToken: "" };
 
       function escapeHtml(value) {
         return String(value == null ? "" : value).replace(/[&<>"']/g, function (character) {
@@ -218,62 +204,17 @@
         try {
           const result = await apiRequest();
           state.csrfToken = result.csrf_token;
-          state.user = result.user;
-          document.getElementById("account-name").textContent = result.user.name + " · " + result.user.role;
-          document.getElementById("account-actions").hidden = false;
-          loginView.hidden = true;
-          dashboardView.hidden = false;
           document.getElementById("dashboard-error").hidden = true;
           renderDashboard(result.data);
         } catch (error) {
-          if (error.status !== 401) {
-            loginStatus.textContent = error.message;
+          if (error.status === 401) {
+            window.location.replace("login.php");
+            return;
           }
-          loginView.hidden = false;
-          dashboardView.hidden = true;
-          document.getElementById("account-actions").hidden = true;
-        }
-      }
-
-      loginForm.addEventListener("submit", async function (event) {
-        event.preventDefault();
-        const button = document.getElementById("login-submit");
-        button.disabled = true;
-        loginStatus.textContent = "Signing in…";
-        try {
-          const result = await apiRequest({
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Accept": "application/json" },
-            body: JSON.stringify(Object.assign({ action: "login" }, Object.fromEntries(new FormData(loginForm).entries())))
-          });
-          state.csrfToken = result.csrf_token;
-          state.user = result.user;
-          loginForm.reset();
-          loginStatus.textContent = "";
-          await loadDashboard();
-        } catch (error) {
-          loginStatus.textContent = error.message;
-        } finally {
-          button.disabled = false;
-        }
-      });
-
-      document.getElementById("logout-button").addEventListener("click", async function () {
-        try {
-          await apiRequest({
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Accept": "application/json" },
-            body: JSON.stringify({ action: "logout", csrf_token: state.csrfToken })
-          });
-          state.csrfToken = "";
-          state.user = null;
-          loginStatus.textContent = "";
-          await loadDashboard();
-        } catch (error) {
           document.getElementById("dashboard-error").textContent = error.message;
           document.getElementById("dashboard-error").hidden = false;
         }
-      });
+      }
 
       document.addEventListener("click", async function (event) {
         const button = event.target.closest("[data-update]");
