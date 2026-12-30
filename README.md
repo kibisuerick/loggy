@@ -24,7 +24,11 @@ The public website is `networking.php` (the previous `networking.html` URL redir
 
 5. Open `http://localhost/loggy/networking.php`. The team request queue is at `http://localhost/loggy/admin.php` (the previous `.html` URLs redirect for compatibility).
 
-The API endpoints are `api/catalog.php`, `api/inquiries.php`, the root-level `get_neighborhoods.php`, `api/orders.php`, and the session-protected `api/admin.php`. The database seed includes the official phone and M-PESA Send Money number (`0725012894`), coverage areas and their neighborhood suggestions, and four monthly fiber plans. Callback submissions store both `coverage_area` and the selected or custom `area` in `service_inquiries`. Product checkout saves an order, selected payment method, and M-PESA transaction code (when applicable) to `orders` and `product_order_items`; it does not process payments online. Use HTTPS when deploying so admin session cookies are marked secure.
+The API endpoints are `api/catalog.php`, `api/inquiries.php`, the root-level `get_neighborhoods.php`, `api/orders.php`, `api/notifications.php`, and the session-protected `api/admin.php`. The database seed includes the official phone and M-PESA Send Money number (`0759506718`), contact email (`kibisuerick20@gmail.com`), coverage areas and their neighborhood suggestions, and four monthly fiber plans. Callback submissions store both `coverage_area` and the selected or custom `area` in `service_inquiries`. Product checkout saves an order, payment choice, optional M-PESA transaction code, delivery zone, and address to `orders` and `product_order_items`; it does not process payments online. WhatsApp actions only open after the corresponding record is saved.
+
+Email notifications are dispatched separately from order and inquiry saves and recorded in `notification_outbox`; a mail failure does not undo a saved request. To enable them, configure an outbound transport for PHP `mail()` in XAMPP / Apache and set `COREGRAZER_MAIL_FROM` to a valid sender address in the Apache environment. Do not put SMTP credentials or app passwords in source control. The notification recipient comes from the `support_email` site setting. Use HTTPS when deploying so admin session cookies are marked secure.
+
+On loopback XAMPP requests, the catalog and checkout APIs also apply the idempotent order-address and notification-outbox schema migration for an existing database. Non-local deployments should import the updated `database.sql` before enabling the APIs.
 
 ## Included features
 

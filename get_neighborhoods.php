@@ -44,22 +44,19 @@ $neighborhoods = [
     ],
 ];
 
-$rowCount = (int) $pdo->query('SELECT COUNT(*) FROM coverage_neighborhoods')->fetchColumn();
-if ($rowCount === 0) {
-    $seed = $pdo->prepare(
-        'INSERT IGNORE INTO coverage_neighborhoods
-            (coverage_area, neighborhood_name, is_active)
-         VALUES
-            (:coverage_area, :neighborhood_name, 1)'
-    );
+$seed = $pdo->prepare(
+    'INSERT IGNORE INTO coverage_neighborhoods
+        (coverage_area, neighborhood_name, is_active)
+     VALUES
+        (:coverage_area, :neighborhood_name, 1)'
+);
 
-    foreach ($neighborhoods as $area => $names) {
-        foreach ($names as $name) {
-            $seed->execute([
-                'coverage_area' => $area,
-                'neighborhood_name' => $name,
-            ]);
-        }
+foreach ($neighborhoods as $area => $names) {
+    foreach ($names as $name) {
+        $seed->execute([
+            'coverage_area' => $area,
+            'neighborhood_name' => $name,
+        ]);
     }
 }
 

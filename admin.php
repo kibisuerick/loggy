@@ -193,9 +193,10 @@
           const paymentMethod = item.payment_method === "mpesa" ? "M-PESA Send Money" : "Pay on Delivery / Installation";
           const payment = '<small>Payment: ' + escapeHtml(paymentMethod) + "</small>";
           const mpesa = item.mpesa_reference ? '<small>M-PESA code: ' + escapeHtml(item.mpesa_reference) + "</small>" : "";
+          const delivery = [item.coverage_area, item.delivery_address].filter(Boolean).join(" — ") || item.delivery_location;
           return '<article class="record"><div class="record-main"><strong>' + escapeHtml(item.customer_name) + '</strong><small>' + escapeHtml(item.order_reference) + '</small><small>' + escapeHtml(dateLabel(item.created_at)) + '</small></div>' +
             '<div class="record-contact"><a href="tel:' + escapeHtml(item.phone) + '">' + escapeHtml(item.phone) + '</a>' + (item.email ? '<small><a href="mailto:' + escapeHtml(item.email) + '">' + escapeHtml(item.email) + "</a></small>" : "") + '</div>' +
-            '<div class="record-context">' + escapeHtml(item.delivery_location || "Delivery area not provided") + payment + mpesa + (products ? "<small>" + products + "</small>" : "") + notes + "</div>" +
+            '<div class="record-context">' + escapeHtml(delivery || "Delivery area not provided") + payment + mpesa + (products ? "<small>" + products + "</small>" : "") + notes + "</div>" +
             statusSelect(item.status, item.id, "update_order") + "</article>";
         }).join("");
       }

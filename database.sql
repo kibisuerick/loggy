@@ -150,6 +150,8 @@ CREATE TABLE IF NOT EXISTS `orders` (
     email VARCHAR(190) NULL,
     phone VARCHAR(40) NOT NULL,
     delivery_location VARCHAR(190) NULL,
+    coverage_area VARCHAR(80) NULL,
+    delivery_address VARCHAR(500) NULL,
     notes TEXT NULL,
     payment_method ENUM('mpesa', 'pay_on_delivery') NOT NULL DEFAULT 'mpesa',
     mpesa_reference VARCHAR(32) NULL,
@@ -159,6 +161,54 @@ CREATE TABLE IF NOT EXISTS `orders` (
     PRIMARY KEY (id),
     UNIQUE KEY uq_orders_reference (order_reference),
     KEY idx_orders_status_created (status, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+SET @orders_coverage_area_column_exists = (
+    SELECT COUNT(*)
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'orders'
+      AND COLUMN_NAME = 'coverage_area'
+);
+SET @orders_coverage_area_column_migration = IF(
+    @orders_coverage_area_column_exists = 0,
+    'ALTER TABLE `orders` ADD COLUMN coverage_area VARCHAR(80) NULL AFTER delivery_location',
+    'SELECT 1'
+);
+PREPARE orders_coverage_area_column_statement FROM @orders_coverage_area_column_migration;
+EXECUTE orders_coverage_area_column_statement;
+DEALLOCATE PREPARE orders_coverage_area_column_statement;
+
+SET @orders_delivery_address_column_exists = (
+    SELECT COUNT(*)
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'orders'
+      AND COLUMN_NAME = 'delivery_address'
+);
+SET @orders_delivery_address_column_migration = IF(
+    @orders_delivery_address_column_exists = 0,
+    'ALTER TABLE `orders` ADD COLUMN delivery_address VARCHAR(500) NULL AFTER coverage_area',
+    'SELECT 1'
+);
+PREPARE orders_delivery_address_column_statement FROM @orders_delivery_address_column_migration;
+EXECUTE orders_delivery_address_column_statement;
+DEALLOCATE PREPARE orders_delivery_address_column_statement;
+
+CREATE TABLE IF NOT EXISTS notification_outbox (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    token_hash CHAR(64) NOT NULL,
+    record_type ENUM('order', 'inquiry') NOT NULL,
+    record_id BIGINT UNSIGNED NOT NULL,
+    status ENUM('pending', 'sending', 'sent', 'failed') NOT NULL DEFAULT 'pending',
+    attempt_count TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    error_message VARCHAR(500) NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    sent_at TIMESTAMP NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_notification_outbox_token_hash (token_hash),
+    KEY idx_notification_outbox_record (record_type, record_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS product_order_items (
@@ -182,11 +232,11 @@ CREATE TABLE IF NOT EXISTS product_order_items (
 
 INSERT INTO site_settings (setting_key, setting_value)
 VALUES
-    ('official_phone', '0725012894'),
-    ('official_phone_e164', '+254725012894'),
-    ('whatsapp_url', 'https://wa.me/254725012894'),
-    ('mpesa_send_money_number', '0725012894'),
-    ('support_email', 'support@coregrazer.co.ke'),
+    ('official_phone', '0759506718'),
+    ('official_phone_e164', '+254759506718'),
+    ('whatsapp_url', 'https://wa.me/254759506718'),
+    ('mpesa_send_money_number', '0759506718'),
+    ('support_email', 'kibisuerick20@gmail.com'),
     ('standard_installation_fee_kes', '1500'),
     ('byor_installation_fee_kes', '500'),
     ('coverage_areas', '["Ongata Rongai","Bungoma","Wangige (near Kwa Bishop stage)"]')
@@ -253,22 +303,14 @@ VALUES
     ('dstv', 'extraview-multi-room', 'ExtraView Multi-Room', 'ExtraView decoder connection and cabling for additional rooms or viewing points.', 2),
     ('dstv', 'signal-realignment', 'Signal Re-alignment', 'Signal diagnosis, dish realignment, LNB checks, and reception troubleshooting.', 3);
 
-INSERT INTO products
+INSERT IGNORE INTO products
     (name, slug, sku, category, description, price_kes, stock_quantity, is_featured)
 VALUES
     ('Dual-Band Wi-Fi Router', 'dual-band-wifi-router', 'NET-RT-001', 'Routers', 'Dual-band router for home and small-office networks.', 4500.00, 10, 1),
     ('8-Port Gigabit Switch', '8-port-gigabit-switch', 'NET-SW-008', 'Switches', 'Unmanaged 8-port gigabit Ethernet switch.', 3800.00, 8, 1),
     ('Cat6 Ethernet Cable (305 m)', 'cat6-ethernet-cable-305m', 'NET-CB-CAT6-305', 'Cables', '305-metre box of Cat6 Ethernet cable for structured cabling.', 14500.00, 5, 0),
     ('Fiber Patch Cord (SC/APC)', 'fiber-patch-cord-scapc', 'NET-FB-SCAPC-01', 'Fiber Accessories', 'Single-mode SC/APC fiber patch cord for compatible installations.', 650.00, 25, 0),
-    ('RJ45 Crimping Tool', 'rj45-crimping-tool', 'NET-TL-RJ45-01', 'Tools', 'Hand tool for terminating compatible modular network plugs.', 1800.00, 6, 0)
-ON DUPLICATE KEY UPDATE
-    name = VALUES(name),
-    category = VALUES(category),
-    description = VALUES(description),
-    price_kes = VALUES(price_kes),
-    stock_quantity = VALUES(stock_quantity),
-    is_featured = VALUES(is_featured),
-    is_active = 1;
+    ('RJ45 Crimping Tool', 'rj45-crimping-tool', 'NET-TL-RJ45-01', 'Tools', 'Hand tool for terminating compatible modular network plugs.', 1800.00, 6, 0);
 
 INSERT IGNORE INTO products
     (name, slug, sku, category, description, price_kes, stock_quantity, is_featured)

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/bootstrap.php';
+api_ensure_checkout_schema($pdo);
 
 session_name('coregrazer_admin');
 session_set_cookie_params([
@@ -40,8 +41,8 @@ function admin_dashboard_data(PDO $pdo): array
     )->fetchAll();
 
     $orders = $pdo->query(
-        'SELECT id, order_reference, customer_name, email, phone, delivery_location, notes,
-                payment_method, mpesa_reference, status, created_at
+        'SELECT id, order_reference, customer_name, email, phone, delivery_location,
+                coverage_area, delivery_address, notes, payment_method, mpesa_reference, status, created_at
          FROM `orders`
          ORDER BY created_at DESC
          LIMIT 200'
@@ -108,6 +109,18 @@ if ($action === 'login') {
         api_respond(['error' => 'Enter a valid email address and password.'], 422);
     }
 
+    $now = time();
+    $attempts = isset($_SESSION['login_attempts']) && is_array($_SESSION['login_attempts'])
+        ? $_SESSION['login_attempts']
+        : [];
+    $attempts = array_values(array_filter($attempts, static function ($timestamp) use ($now): bool {
+        return is_int($timestamp) && $timestamp >= $now - 900;
+    }));
+    if (count($attempts) >= 5) {
+        $_SESSION['login_attempts'] = $attempts;
+        api_respond(['error' => 'Too many sign-in attempts. Wait 15 minutes and try again.'], 429);
+    }
+
     $statement = $pdo->prepare(
         'SELECT id, name, email, password_hash, role
          FROM users
@@ -118,10 +131,13 @@ if ($action === 'login') {
     $user = $statement->fetch();
 
     if ($user === false || !password_verify($password, $user['password_hash'])) {
+        $attempts[] = $now;
+        $_SESSION['login_attempts'] = $attempts;
         api_respond(['error' => 'The email or password is incorrect.'], 401);
     }
 
     session_regenerate_id(true);
+    $_SESSION['login_attempts'] = [];
     $_SESSION['admin_user_id'] = (int) $user['id'];
     $_SESSION['admin_name'] = $user['name'];
     $_SESSION['admin_role'] = $user['role'];

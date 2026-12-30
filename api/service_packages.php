@@ -46,25 +46,19 @@ $defaultPackages = [
     ],
 ];
 
-$countPackages = $pdo->prepare(
-    'SELECT COUNT(*) FROM service_packages WHERE service_type = :service_type'
-);
 $insertPackage = $pdo->prepare(
     'INSERT IGNORE INTO service_packages (service_type, slug, name, description, sort_order)
      VALUES (:service_type, :slug, :name, :description, :sort_order)'
 );
 
-$countPackages->execute(['service_type' => $serviceType]);
-if ((int) $countPackages->fetchColumn() === 0) {
-    foreach ($defaultPackages[$serviceType] as [$slug, $name, $description, $sortOrder]) {
-        $insertPackage->execute([
-            'service_type' => $serviceType,
-            'slug' => $slug,
-            'name' => $name,
-            'description' => $description,
-            'sort_order' => $sortOrder,
-        ]);
-    }
+foreach ($defaultPackages[$serviceType] as [$slug, $name, $description, $sortOrder]) {
+    $insertPackage->execute([
+        'service_type' => $serviceType,
+        'slug' => $slug,
+        'name' => $name,
+        'description' => $description,
+        'sort_order' => $sortOrder,
+    ]);
 }
 
 $packages = $pdo->prepare(

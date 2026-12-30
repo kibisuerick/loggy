@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/bootstrap.php';
 api_require_method('POST');
+api_ensure_checkout_schema($pdo);
 $body = api_read_json();
 
 $allowedServiceTypes = ['internet', 'cctv', 'electric_fence', 'dstv', 'general'];
@@ -114,25 +115,50 @@ if ($mpesaReference !== null
     api_respond(['error' => 'Enter a valid M-PESA transaction code for an internet request.'], 422);
 }
 
-$statement = $pdo->prepare(
-    'INSERT INTO service_inquiries
-        (customer_name, email, phone, location, coverage_area, area, service_type,
-         internet_plan_id, mpesa_reference, message)
-     VALUES
-        (:customer_name, :email, :phone, :location, :coverage_area, :area, :service_type,
-         :internet_plan_id, :mpesa_reference, :message)'
-);
-$statement->execute([
-    'customer_name' => $customerName,
-    'email' => $email,
-    'phone' => $phone,
-    'location' => $coverageArea . ' — ' . $area,
-    'coverage_area' => $coverageArea,
-    'area' => $area,
-    'service_type' => $serviceType,
-    'internet_plan_id' => $planId === null ? null : (int) $planId,
-    'mpesa_reference' => $mpesaReference,
-    'message' => $message,
-]);
+$notificationToken = null;
+try {
+    $pdo->beginTransaction();
+    $statement = $pdo->prepare(
+        'INSERT INTO service_inquiries
+            (customer_name, email, phone, location, coverage_area, area, service_type,
+             internet_plan_id, mpesa_reference, message)
+         VALUES
+            (:customer_name, :email, :phone, :location, :coverage_area, :area, :service_type,
+             :internet_plan_id, :mpesa_reference, :message)'
+    );
+    $statement->execute([
+        'customer_name' => $customerName,
+        'email' => $email,
+        'phone' => $phone,
+        'location' => $coverageArea,
+        'coverage_area' => $coverageArea,
+        'area' => $area,
+        'service_type' => $serviceType,
+        'internet_plan_id' => $planId === null ? null : (int) $planId,
+        'mpesa_reference' => $mpesaReference,
+        'message' => $message,
+    ]);
 
-api_respond(['message' => 'Your request has been received. Our team will be in touch.'], 201);
+    $inquiryId = (int) $pdo->lastInsertId();
+    $pdo->commit();
+} catch (Throwable $exception) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+
+    error_log('Coregrazer service inquiry could not be saved: ' . $exception->getMessage());
+    api_respond(['error' => 'We could not save your request right now. Please try again.'], 500);
+}
+
+$message = 'Your request has been saved. Our team will be notified.';
+try {
+    $notificationToken = api_queue_notification($pdo, 'inquiry', $inquiryId);
+} catch (Throwable $exception) {
+    error_log('Coregrazer inquiry email notification could not be queued: ' . $exception->getMessage());
+    $message = 'Your request was saved, but the team email notification could not be queued.';
+}
+
+api_respond([
+    'message' => $message,
+    'notification_token' => $notificationToken,
+], 201);

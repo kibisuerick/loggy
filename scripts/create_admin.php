@@ -29,7 +29,12 @@ if ($password === false || strlen($password) < 12 || strlen($password) > 255) {
 $pdo = require dirname(__DIR__) . '/db_connect.php';
 $statement = $pdo->prepare(
     'INSERT INTO users (name, email, password_hash, role, is_active)
-     VALUES (:name, :email, :password_hash, :role, 1)'
+     VALUES (:name, :email, :password_hash, :role, 1)
+     ON DUPLICATE KEY UPDATE
+       name = VALUES(name),
+       password_hash = VALUES(password_hash),
+       role = VALUES(role),
+       is_active = 1'
 );
 $statement->execute([
     'name' => $name,
@@ -38,4 +43,4 @@ $statement->execute([
     'role' => 'admin',
 ]);
 
-fwrite(STDOUT, "Admin account created for $email.\n");
+fwrite(STDOUT, "Admin account created or updated for $email.\n");

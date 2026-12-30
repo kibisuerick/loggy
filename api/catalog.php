@@ -4,6 +4,44 @@ declare(strict_types=1);
 
 require __DIR__ . '/bootstrap.php';
 api_require_method('GET');
+api_ensure_checkout_schema($pdo);
+
+$defaultContactSettings = [
+    'official_phone' => '0759506718',
+    'official_phone_e164' => '+254759506718',
+    'whatsapp_url' => 'https://wa.me/254759506718',
+    'mpesa_send_money_number' => '0759506718',
+    'support_email' => 'kibisuerick20@gmail.com',
+];
+$contactSettings = $pdo->prepare(
+    'INSERT IGNORE INTO site_settings (setting_key, setting_value)
+     VALUES (:setting_key, :setting_value)'
+);
+foreach ($defaultContactSettings as $key => $value) {
+    $contactSettings->execute([
+        'setting_key' => $key,
+        'setting_value' => $value,
+    ]);
+}
+$oldContactSettings = [
+    'official_phone' => '0725012894',
+    'official_phone_e164' => '+254725012894',
+    'whatsapp_url' => 'https://wa.me/254725012894',
+    'mpesa_send_money_number' => '0725012894',
+    'support_email' => 'support@coregrazer.co.ke',
+];
+$migrateContactSetting = $pdo->prepare(
+    'UPDATE site_settings
+     SET setting_value = :new_value
+     WHERE setting_key = :setting_key AND setting_value = :old_value'
+);
+foreach ($oldContactSettings as $key => $oldValue) {
+    $migrateContactSetting->execute([
+        'new_value' => $defaultContactSettings[$key],
+        'setting_key' => $key,
+        'old_value' => $oldValue,
+    ]);
+}
 
 $feeSettings = $pdo->prepare(
     'INSERT IGNORE INTO site_settings (setting_key, setting_value)

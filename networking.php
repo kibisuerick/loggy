@@ -292,11 +292,15 @@
     .payment-note strong { display: block; color: #27351b; font-size: .84rem; }
     .payment-note p { margin: 4px 0 0; color: #61704f; line-height: 1.5; }
     .payment-note .field { margin-top: 12px; }
+    .payment-note .first-month-total { margin-top: 10px; color: #27351b; font-weight: 750; }
     .installation-choice { display: grid; gap: 9px; border: 1px solid #dfe3ed; border-radius: 13px; padding: 13px 14px; background: #fff; }
     .installation-choice legend { padding: 0 5px; color: #39445f; font-size: .74rem; font-weight: 750; }
     .installation-choice label { display: flex; align-items: flex-start; gap: 9px; color: #46536c; font-size: .8rem; line-height: 1.45; cursor: pointer; }
     .installation-choice input { width: 17px; height: 17px; flex: 0 0 auto; margin: 1px 0 0; accent-color: var(--blue); }
     .dialog-submit { width: 100%; margin-top: 16px; }
+    .dialog-actions { display: grid; gap: 9px; }
+    .dialog-actions .dialog-submit { margin-top: 16px; }
+    .copy-number { min-height: 40px; margin-top: 10px; padding-inline: 13px; font-size: .77rem; }
     #service-options-dialog { width: min(700px, calc(100% - 28px)); }
     .service-options-intro { margin: -8px 0 18px; color: var(--muted); font-size: .86rem; }
     .service-options-list { display: grid; gap: 12px; }
@@ -444,15 +448,15 @@
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.2" stroke="currentColor" stroke-width="1.7"/></svg>
             <span id="header-coverage">Ongata Rongai · Bungoma · Wangige (near Kwa Bishop stage)</span>
           </span>
-          <a class="utility-link utility-email" href="mailto:support@coregrazer.co.ke">
+          <a class="utility-link utility-email" href="mailto:kibisuerick20@gmail.com" data-company-email>
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span data-support-email>support@coregrazer.co.ke</span>
+            <span data-support-email>kibisuerick20@gmail.com</span>
           </a>
-          <a class="utility-link utility-phone" href="tel:+254725012894" data-company-phone>
+          <a class="utility-link utility-phone" href="tel:+254759506718" data-company-phone>
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3h3l1.5 4-2 1.5a15 15 0 0 0 6 6l1.5-2 4 1.5v3c0 1.1-.9 2-2 2A16 16 0 0 1 5 5c0-1.1.9-2 2-2Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span data-official-phone>0725012894</span>
+            <span data-official-phone>0759506718</span>
           </a>
-          <a class="utility-link utility-whatsapp" href="https://wa.me/254725012894" data-company-whatsapp target="_blank" rel="noopener noreferrer" aria-label="Chat with Coregrazer on WhatsApp">
+          <a class="utility-link utility-whatsapp" href="https://wa.me/254759506718" data-company-whatsapp target="_blank" rel="noopener noreferrer" aria-label="Chat with Coregrazer on WhatsApp">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11.6a8 8 0 0 1-11.8 7L4 20l1.4-4.1A8 8 0 1 1 20 11.6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 8.5c.3-.6.7-.5 1-.5l.8 1.8-.8.9c.5 1 1.4 1.8 2.4 2.3l.8-.9 1.8.8c.1.8-.2 1.3-.8 1.6-2.2.9-6-2.7-5.2-5.9Z" fill="currentColor"/></svg>
             <span>WhatsApp</span>
           </a>
@@ -671,7 +675,7 @@
           <div class="loading-card" aria-hidden="true"></div><div class="loading-card" aria-hidden="true"></div>
           <div class="loading-card" aria-hidden="true"></div><div class="loading-card" aria-hidden="true"></div>
         </div>
-        <p class="shop-note">Checkout records your order. Pay by M-PESA Send Money to <strong data-mpesa-number>0725012894</strong>, or choose Pay on Delivery / Installation.</p>
+        <p class="shop-note">Checkout records your order. Pay by M-PESA Send Money to <strong data-mpesa-number>0759506718</strong>, or choose Pay on Delivery / Installation.</p>
       </div>
     </section>
 
@@ -717,7 +721,7 @@
           <details><summary>How can I find out if fiber is available in my area?</summary><p>Use the coverage request form and include your neighborhood or address. Our team will check availability and get back to you.</p></details>
           <details><summary>Are internet packages billed monthly?</summary><p>The package prices shown are monthly. Any connection fees or installation details will be confirmed with you before proceeding.</p></details>
           <details><summary>Can I request CCTV, fencing, or DStv installation?</summary><p>Yes. Choose the service you’re interested in and share a few details so our team can follow up about your requirements.</p></details>
-          <details><summary>How do I pay for accessories?</summary><p>Choose M-PESA Send Money to 0725012894 and enter your transaction code, or select Pay on Delivery / Installation at checkout.</p></details>
+          <details><summary>How do I pay for accessories?</summary><p>Choose M-PESA Send Money to <span data-mpesa-number>0759506718</span> and enter your transaction code, or select Pay on Delivery / Installation at checkout.</p></details>
         </div>
       </div>
     </section>
@@ -741,7 +745,7 @@
         </div>
         <div class="footer-col"><h3>Explore</h3><a href="#services">Our services</a><a href="#internet">Internet packages</a><a href="#shop">Networking shop</a></div>
         <div class="footer-col"><h3>Services</h3><a href="#internet">Fiber internet</a><button class="text-link" type="button" data-service="cctv">CCTV installation</button><button class="text-link" type="button" data-service="electric_fence">Electric fencing</button><button class="text-link" type="button" data-service="dstv">DStv installation</button></div>
-        <div class="footer-col"><h3>Get in touch</h3><a href="#contact">Request a callback</a><a href="#faq">Frequently asked questions</a><a href="#shop">Product inquiries</a><a href="tel:+254725012894" data-company-phone>Call <span data-official-phone>0725012894</span></a><a href="https://wa.me/254725012894" data-company-whatsapp target="_blank" rel="noopener noreferrer">WhatsApp us</a></div>
+        <div class="footer-col"><h3>Get in touch</h3><a href="#contact">Request a callback</a><a href="#faq">Frequently asked questions</a><a href="#shop">Product inquiries</a><a href="tel:+254759506718" data-company-phone>Call <span data-official-phone>0759506718</span></a><a href="https://wa.me/254759506718" data-company-whatsapp target="_blank" rel="noopener noreferrer">WhatsApp us</a><a href="mailto:kibisuerick20@gmail.com" data-company-email>Email us</a></div>
       </div>
       <div class="footer-bottom"><span>© <span id="year"></span> Coregrazer Technologies. All rights reserved.</span><span><a href="admin.php">Team access</a> · Connectivity, secured.</span></div>
     </div>
@@ -774,14 +778,18 @@
             <label><input type="radio" name="installation_option" value="own_router"> <span>I have my own compatible router (<span id="byor-installation-choice-fee">KES 500</span> one-time installation fee)</span></label>
           </fieldset>
           <div class="payment-note full" id="plan-payment-instructions" hidden>
-            <strong>M-PESA Send Money to <span data-mpesa-number>0725012894</span></strong>
+            <strong>M-PESA Send Money to <span data-mpesa-number>0759506718</span></strong>
             <p>If you have already paid for your internet plan, enter the transaction code below. Otherwise, our team will guide you through subscription.</p>
+            <p class="first-month-total" id="service-first-month-total" aria-live="polite"></p>
             <div class="field"><label for="service-mpesa-reference">M-PESA Transaction Code (optional)</label><input id="service-mpesa-reference" name="mpesa_reference" maxlength="32" pattern="[A-Za-z0-9]{5,32}" placeholder="e.g. SLX8..."></div>
           </div>
           <div class="field full"><label for="service-message">A little more detail (optional)</label><textarea id="service-message" name="message" maxlength="4000" placeholder="Tell us what you’re looking for"></textarea></div>
         </div>
         <input id="selected-plan" type="hidden" name="internet_plan_id">
-        <button class="button dialog-submit" type="submit">Send request <span aria-hidden="true">→</span></button>
+        <div class="dialog-actions">
+          <button class="button dialog-submit" type="submit">Send request <span aria-hidden="true">→</span></button>
+          <button class="button button-quiet dialog-submit" type="submit" data-submit-action="whatsapp">Send &amp; Chat on WhatsApp <span aria-hidden="true">→</span></button>
+        </div>
         <p class="form-status" id="service-status" role="status" aria-live="polite"></p>
       </form>
     </div>
@@ -806,27 +814,32 @@
         <button class="close-button" type="button" data-close-dialog aria-label="Close dialog">×</button>
       </div>
       <div id="cart-items" class="cart-items"></div>
-      <div class="cart-total"><span>Estimated subtotal</span><span id="cart-total">KES 0</span></div>
+      <div class="cart-total"><span>Order subtotal</span><span id="cart-total">KES 0</span></div>
       <form id="order-form">
         <div class="form-grid" style="margin-top: 19px">
           <div class="field"><label for="order-name">Your name *</label><input id="order-name" name="customer_name" autocomplete="name" maxlength="150" required></div>
           <div class="field"><label for="order-phone">Phone number *</label><input id="order-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" required></div>
           <div class="field"><label for="order-email">Email (optional)</label><input id="order-email" name="email" type="email" autocomplete="email" maxlength="190"></div>
-          <div class="field"><label for="order-location">Delivery area</label><input id="order-location" name="delivery_location" autocomplete="address-level2" maxlength="190"></div>
+          <div class="field"><label for="order-coverage-area">Coverage / delivery zone *</label><select id="order-coverage-area" name="coverage_area" required><option value="">Select your zone</option><option>Ongata Rongai</option><option>Bungoma</option><option>Wangige</option><option>Other</option></select></div>
+          <div class="field full"><label for="order-delivery-address">Specific neighborhood / delivery address *</label><input id="order-delivery-address" name="delivery_address" autocomplete="street-address" maxlength="500" required placeholder="Estate, stage, street, building, or landmark"></div>
           <div class="payment-note full">
-            <strong>M-PESA Send Money to <span data-mpesa-number>0725012894</span></strong>
-            <p>Enter your transaction code after paying, or choose Pay on Delivery / Installation below.</p>
+            <strong>M-PESA Payment Instructions</strong>
+            <p>Send Money to <span data-mpesa-number>0759506718</span>. Your order subtotal is <strong id="checkout-subtotal">KES 0</strong>. You can also pay on delivery / installation.</p>
+            <button class="button button-quiet copy-number" type="button" data-copy-mpesa>Copy Number</button>
           </div>
           <div class="field full"><label for="order-payment-method">Payment method *</label><select id="order-payment-method" name="payment_method" required><option value="mpesa">M-PESA Send Money</option><option value="pay_on_delivery">Pay on Delivery / Installation</option></select></div>
-          <div class="field full" id="order-mpesa-field"><label for="order-mpesa-reference">M-PESA Transaction Code *</label><input id="order-mpesa-reference" name="mpesa_reference" maxlength="32" pattern="[A-Za-z0-9]{5,32}" placeholder="e.g. SLX8..." required></div>
+          <div class="field full" id="order-mpesa-field"><label for="order-mpesa-reference">M-PESA Transaction Code (optional)</label><input id="order-mpesa-reference" name="mpesa_reference" maxlength="32" pattern="[A-Za-z0-9]{5,32}" placeholder="e.g. SLX8..."></div>
           <div class="field full"><label for="order-notes">Notes (optional)</label><textarea id="order-notes" name="notes" maxlength="2000" placeholder="Anything else we should know?"></textarea></div>
         </div>
-        <button class="button dialog-submit" id="submit-order" type="submit">Place order <span aria-hidden="true">→</span></button>
+        <div class="dialog-actions">
+          <button class="button dialog-submit" id="submit-order" type="submit">Confirm Order &amp; Notify Team <span aria-hidden="true">→</span></button>
+          <button class="button button-quiet dialog-submit" id="submit-order-whatsapp" type="submit" data-submit-action="whatsapp">Save &amp; Order via WhatsApp <span aria-hidden="true">→</span></button>
+        </div>
         <p class="form-status" id="order-status" role="status" aria-live="polite"></p>
       </form>
     </div>
   </dialog>
-  <a class="whatsapp-float" href="https://wa.me/254725012894" data-company-whatsapp target="_blank" rel="noopener noreferrer" aria-label="Chat with Coregrazer on WhatsApp">
+  <a class="whatsapp-float" href="https://wa.me/254759506718" data-company-whatsapp target="_blank" rel="noopener noreferrer" aria-label="Chat with Coregrazer on WhatsApp">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11.6a8 8 0 0 1-11.8 7L4 20l1.4-4.1A8 8 0 1 1 20 11.6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 8.5c.3-.6.7-.5 1-.5l.8 1.8-.8.9c.5 1 1.4 1.8 2.4 2.3l.8-.9 1.8.8c.1.8-.2 1.3-.8 1.6-2.2.9-6-2.7-5.2-5.9Z" fill="currentColor"/></svg>
   </a>
   <div class="toast" id="toast" role="status" aria-live="polite">
@@ -984,12 +997,12 @@
 
       function applySiteSettings(settings) {
         state.siteSettings = settings && typeof settings === "object" ? settings : {};
-        const phone = String(state.siteSettings.official_phone || "0725012894");
-        const phoneE164 = String(state.siteSettings.official_phone_e164 || "+254725012894");
+        const phone = String(state.siteSettings.official_phone || "0759506718");
+        const phoneE164 = String(state.siteSettings.official_phone_e164 || "+254759506718");
         const whatsappDigits = phoneE164.replace(/\D/g, "");
         const whatsappUrl = "https://wa.me/" + whatsappDigits;
-        const supportEmail = String(state.siteSettings.support_email || "support@coregrazer.co.ke");
-        const mpesaNumber = String(state.siteSettings.mpesa_send_money_number || "0725012894");
+        const supportEmail = String(state.siteSettings.support_email || "kibisuerick20@gmail.com");
+        const mpesaNumber = String(state.siteSettings.mpesa_send_money_number || "0759506718");
 
         document.querySelectorAll("[data-company-phone]").forEach(function (link) {
           link.href = "tel:" + phoneE164;
@@ -1003,8 +1016,9 @@
         document.querySelectorAll("[data-mpesa-number]").forEach(function (element) {
           element.textContent = mpesaNumber;
         });
-        const emailLink = document.querySelector(".utility-email");
-        if (emailLink) emailLink.href = "mailto:" + supportEmail;
+        document.querySelectorAll("[data-company-email]").forEach(function (link) {
+          link.href = "mailto:" + supportEmail;
+        });
         document.querySelectorAll("[data-support-email]").forEach(function (element) {
           element.textContent = supportEmail;
         });
@@ -1091,8 +1105,10 @@
         if (!items.length) {
           container.innerHTML = '<div class="cart-empty">Your cart is empty. Add a product from the shop to get started.</div>';
           document.getElementById("cart-total").textContent = formatKes(0);
-          document.getElementById("submit-order").disabled = true;
-          document.getElementById("submit-order").style.opacity = ".55";
+          document.getElementById("checkout-subtotal").textContent = formatKes(0);
+          document.querySelectorAll("#order-form button[type='submit']").forEach(function (button) {
+            button.disabled = true;
+          });
           return;
         }
         const total = items.reduce(function (sum, item) { return sum + Number(item.price_kes) * item.quantity; }, 0);
@@ -1102,8 +1118,10 @@
             '<button class="cart-remove" type="button" data-remove="' + escapeHtml(item.id) + '">Remove</button></div>';
         }).join("");
         document.getElementById("cart-total").textContent = formatKes(total);
-        document.getElementById("submit-order").disabled = false;
-        document.getElementById("submit-order").style.opacity = "1";
+        document.getElementById("checkout-subtotal").textContent = formatKes(total);
+        document.querySelectorAll("#order-form button[type='submit']").forEach(function (button) {
+          button.disabled = false;
+        });
       }
 
       function openServiceDialog(serviceType, packageId, initialMessage) {
@@ -1341,13 +1359,21 @@
         otherAreaInput.disabled = !hasCoverageArea;
         otherAreaInput.placeholder = isOtherArea ? "Enter your town or neighborhood" : "Town or neighborhood";
 
-        const showPaymentInstructions = isInternet
-          && document.getElementById("selected-plan").value !== "";
+        const showPaymentInstructions = isInternet;
         document.getElementById("installation-choice").hidden = !isInternet;
         const instructions = document.getElementById("plan-payment-instructions");
         const referenceInput = document.getElementById("service-mpesa-reference");
         instructions.hidden = !showPaymentInstructions;
         referenceInput.disabled = !showPaymentInstructions;
+        const selectedPlan = state.plans.find(function (plan) {
+          return String(plan.id) === String(document.getElementById("selected-plan").value);
+        });
+        const option = serviceForm.querySelector('input[name="installation_option"]:checked').value;
+        const totalSummary = document.getElementById("service-first-month-total");
+        totalSummary.textContent = selectedPlan
+          ? "First-month total: " + formatKes(Number(selectedPlan.price_kes) + installationFee(option)) +
+            " (" + formatKes(selectedPlan.price_kes) + " monthly plan + " + formatKes(installationFee(option)) + " installation)."
+          : "Select a fiber plan to see your first-month total.";
         updateFiberInstallationMessage();
       }
 
@@ -1421,9 +1447,60 @@
         const mpesaField = document.getElementById("order-mpesa-field");
         const referenceInput = document.getElementById("order-mpesa-reference");
         mpesaField.hidden = !isMpesa;
-        referenceInput.required = isMpesa;
+        referenceInput.required = false;
         referenceInput.disabled = !isMpesa;
         if (!isMpesa) referenceInput.value = "";
+      }
+
+      function whatsappLink(message) {
+        const phoneE164 = String(state.siteSettings.official_phone_e164 || "+254759506718");
+        return "https://wa.me/" + phoneE164.replace(/\D/g, "") + "?text=" + encodeURIComponent(message);
+      }
+
+      async function dispatchNotification(token, status) {
+        if (!token) return;
+        try {
+          const result = await requestJson("api/notifications.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({ token: token })
+          });
+          status.className = "form-status";
+          status.textContent = result.message;
+        } catch (error) {
+          console.warn("Coregrazer email notification could not be completed after the record was saved:", error);
+          status.className = "form-status error";
+          status.textContent = "Saved successfully, but the email notification could not be sent. Please contact us on WhatsApp.";
+        }
+      }
+
+      function copyMpesaNumber(button) {
+        const number = String(state.siteSettings.mpesa_send_money_number || "0759506718");
+        const copiedLabel = "Copied!";
+        const originalLabel = button.textContent;
+        const copyWithFallback = function () {
+          const input = document.createElement("textarea");
+          input.value = number;
+          input.setAttribute("readonly", "");
+          input.style.position = "fixed";
+          input.style.opacity = "0";
+          document.body.appendChild(input);
+          input.select();
+          const copied = document.execCommand("copy");
+          input.remove();
+          if (!copied) throw new Error("The number could not be copied.");
+        };
+        const copyPromise = navigator.clipboard && window.isSecureContext
+          ? navigator.clipboard.writeText(number).catch(copyWithFallback)
+          : Promise.resolve().then(copyWithFallback);
+        copyPromise.then(function () {
+          button.textContent = copiedLabel;
+          showToast("M-PESA number copied.");
+          window.setTimeout(function () { button.textContent = originalLabel; }, 1800);
+        }).catch(function (error) {
+          console.error("Could not copy the M-PESA number:", error);
+          showToast("Could not copy the number. Please select it manually.");
+        });
       }
 
       document.getElementById("service-type").addEventListener("change", updateServiceFields);
@@ -1480,9 +1557,13 @@
 
       serviceForm.addEventListener("submit", async function (event) {
         event.preventDefault();
-        const submitButton = serviceForm.querySelector('button[type="submit"]');
+        const submitButton = event.submitter || serviceForm.querySelector('button[type="submit"]');
+        const submitButtons = Array.from(serviceForm.querySelectorAll('button[type="submit"]'));
         const status = document.getElementById("service-status");
-        submitButton.disabled = true;
+        const useWhatsApp = submitButton.dataset.submitAction === "whatsapp";
+        const whatsappTab = useWhatsApp ? window.open("about:blank", "_blank") : null;
+        if (whatsappTab) whatsappTab.opener = null;
+        submitButtons.forEach(function (button) { button.disabled = true; });
         status.className = "form-status";
         status.textContent = "Sending your request…";
         const formData = new FormData(serviceForm);
@@ -1495,31 +1576,56 @@
             body: JSON.stringify(payload)
           });
           status.textContent = result.message;
+          dispatchNotification(result.notification_token, status);
+          if (useWhatsApp) {
+            if (whatsappTab) {
+              const plan = state.plans.find(function (item) { return String(item.id) === String(payload.internet_plan_id); });
+              const serviceLabel = document.getElementById("service-type").selectedOptions[0].textContent;
+              const summary = [
+                "Hello Coregrazer Technologies, I submitted a service request.",
+                "Service: " + serviceLabel,
+                plan ? "Fiber plan: " + plan.name + " (" + formatKes(plan.price_kes) + "/month)" : "",
+                "Coverage zone: " + payload.coverage_area,
+                "Neighborhood: " + payload.area,
+                "Phone: " + payload.phone,
+                payload.message ? "Details: " + payload.message : "",
+                payload.mpesa_reference ? "M-PESA code: " + payload.mpesa_reference : ""
+              ].filter(Boolean).join("\n");
+              whatsappTab.location.href = whatsappLink(summary);
+            } else {
+              status.textContent = "Your request was saved. Allow pop-ups to continue to WhatsApp, or use the WhatsApp link on this page.";
+            }
+          }
           serviceForm.reset();
           document.getElementById("selected-plan").value = "";
           closeNeighborhoodSuggestions();
           updateServiceFields();
-          window.setTimeout(function () { if (serviceDialog.open) serviceDialog.close(); }, 1800);
         } catch (error) {
+          if (whatsappTab) whatsappTab.close();
           status.textContent = error.message;
           status.classList.add("error");
         } finally {
-          submitButton.disabled = false;
+          submitButtons.forEach(function (button) { button.disabled = false; });
         }
       });
 
       orderForm.addEventListener("submit", async function (event) {
         event.preventDefault();
         const status = document.getElementById("order-status");
-        const submitButton = document.getElementById("submit-order");
+        const submitButton = event.submitter || document.getElementById("submit-order");
+        const submitButtons = Array.from(orderForm.querySelectorAll('button[type="submit"]'));
+        const useWhatsApp = submitButton.dataset.submitAction === "whatsapp";
         if (!state.cart.size) return;
-        submitButton.disabled = true;
+        const whatsappTab = useWhatsApp ? window.open("about:blank", "_blank") : null;
+        if (whatsappTab) whatsappTab.opener = null;
+        submitButtons.forEach(function (button) { button.disabled = true; });
         status.className = "form-status";
         status.textContent = "Sending your order…";
         const payload = Object.fromEntries(new FormData(orderForm).entries());
         payload.items = Array.from(state.cart.values()).map(function (item) {
           return { product_id: item.id, quantity: item.quantity };
         });
+        payload.notify_team = !useWhatsApp;
         try {
           const result = await requestJson("api/orders.php", {
             method: "POST",
@@ -1527,19 +1633,46 @@
             body: JSON.stringify(payload)
           });
           status.textContent = result.message + " Reference: " + result.order_reference;
+          if (!useWhatsApp) dispatchNotification(result.notification_token, status);
+          if (useWhatsApp) {
+            if (whatsappTab) {
+              const summary = [
+                "Hello Coregrazer Technologies, I saved a product order.",
+                "Order reference: " + result.order_reference,
+                "Customer: " + payload.customer_name,
+                "Phone: " + payload.phone,
+                "Delivery zone: " + payload.coverage_area,
+                "Delivery address: " + payload.delivery_address,
+                "Items:",
+                ...(Array.isArray(result.items) ? result.items.map(function (item) {
+                  return item.quantity + " × " + item.name + " — " + formatKes(item.line_total_kes);
+                }) : []),
+                "Order total: " + formatKes(result.total_kes),
+                payload.mpesa_reference ? "M-PESA code: " + payload.mpesa_reference : "Payment: " + (payload.payment_method === "mpesa" ? "M-PESA (code to follow)" : "Pay on Delivery / Installation")
+              ].join("\n");
+              whatsappTab.location.href = whatsappLink(summary);
+            } else {
+              status.textContent = "Your order was saved. Allow pop-ups to continue to WhatsApp, or use the WhatsApp link on this page.";
+            }
+          }
           state.cart.clear();
           saveCart();
           updateCartCount();
           renderCart();
           orderForm.reset();
           updateOrderPaymentFields();
-          window.setTimeout(function () { if (cartDialog.open) cartDialog.close(); }, 2800);
         } catch (error) {
+          if (whatsappTab) whatsappTab.close();
           status.textContent = error.message;
           status.classList.add("error");
         } finally {
-          submitButton.disabled = !state.cart.size;
+          submitButtons.forEach(function (button) { button.disabled = !state.cart.size; });
         }
+      });
+
+      document.addEventListener("click", function (event) {
+        const button = event.target.closest("[data-copy-mpesa]");
+        if (button) copyMpesaNumber(button);
       });
 
       document.getElementById("menu-button").addEventListener("click", function () {
