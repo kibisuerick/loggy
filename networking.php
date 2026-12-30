@@ -96,8 +96,10 @@
     .hero-coverage span { color: #9eabc4; font-size: .68rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
     .hero-coverage strong { color: #e8edf8; font-size: .82rem; font-weight: 650; line-height: 1.55; }
     .check-dot { display: grid; width: 18px; height: 18px; place-items: center; border-radius: 50%; background: rgba(163, 230, 53, .16); color: var(--lime); font-size: .68rem; }
-    .hero-art { position: relative; display: grid; min-height: 490px; grid-template-rows: auto 1fr auto; align-items: center; gap: 12px; padding: 2px 0; }
-    .hub-backdrop { position: absolute; inset: 8% 2%; border: 1px solid rgba(255, 255, 255, .08); border-radius: 48% 52% 44% 56% / 48% 42% 58% 52%; background: radial-gradient(ellipse at 52% 47%, rgba(37, 99, 235, .18), transparent 62%); }
+    .hero-art { position: relative; display: grid; min-height: 490px; grid-template-rows: auto 1fr auto; align-items: center; gap: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,.1); border-radius: 24px; padding: 18px 12px; isolation: isolate; }
+    .hero-art::after { position: absolute; z-index: 0; inset: 0; border-radius: inherit; background: linear-gradient(110deg, rgba(8,18,38,.68), rgba(8,18,38,.34) 55%, rgba(8,18,38,.72)); content: ""; pointer-events: none; }
+    .hero-photo { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; opacity: .62; }
+    .hub-backdrop { position: absolute; z-index: 1; inset: 8% 2%; border: 1px solid rgba(255, 255, 255, .08); border-radius: 48% 52% 44% 56% / 48% 42% 58% 52%; background: radial-gradient(ellipse at 52% 47%, rgba(37, 99, 235, .18), transparent 62%); }
     .hub-backdrop::before, .hub-backdrop::after { position: absolute; inset: 10%; border: 1px solid rgba(255, 255, 255, .055); border-radius: inherit; content: ""; }
     .hub-backdrop::after { inset: 21%; }
     .hub-float { position: relative; z-index: 2; display: flex; max-width: 82%; align-items: center; gap: 10px; border: 1px solid rgba(255, 255, 255, .12); border-radius: 14px; padding: 10px 13px; background: rgba(255, 255, 255, .075); box-shadow: 0 14px 38px rgba(1, 8, 24, .18); backdrop-filter: blur(12px); }
@@ -133,11 +135,13 @@
     .service-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
     .service-card { display: flex; min-height: 243px; flex-direction: column; align-items: flex-start; border: 1px solid var(--line); border-radius: 18px; padding: 23px; background: var(--white); box-shadow: 0 4px 16px rgba(27,40,76,.025); transition: transform .2s, box-shadow .2s, border-color .2s; }
     .service-card:hover { transform: translateY(-4px); border-color: #c4d2f6; box-shadow: 0 18px 42px rgba(31, 47, 94, .09); }
+    .service-photo { width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; object-fit: cover; background: #e9edf5; }
+    .service-card .service-icon { margin-top: 15px; }
     .service-icon { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 15px; background: #eef1ff; color: var(--blue); }
     .service-icon .bi { font-size: 1.35rem; line-height: 1; }
     .service-icon { position: relative; }
     .service-icon-accent { position: absolute; right: -5px; bottom: -5px; display: grid; width: 23px; height: 23px; place-items: center; border: 2px solid #fff; border-radius: 50%; background: var(--lime); color: #355b00; font-size: .75rem !important; }
-    .service-card h3 { margin: 20px 0 7px; font-size: 1.02rem; letter-spacing: -.025em; }
+    .service-card h3 { margin: 14px 0 7px; font-size: 1.02rem; letter-spacing: -.025em; }
     .service-card p { margin: 0 0 17px; color: var(--muted); font-size: .83rem; }
     .service-card .text-link { margin-top: auto; font-size: .81rem; }
     .service-features { display: grid; gap: 8px; width: 100%; margin: 0 0 18px; padding: 0; color: #46536c; font-size: .74rem; line-height: 1.4; list-style: none; }
@@ -199,7 +203,8 @@
     .product-card { overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: white; box-shadow: 0 5px 18px rgba(27,40,76,.025); transition: transform .2s, border-color .2s, box-shadow .2s; }
     .product-card:hover { transform: translateY(-3px); border-color: #c6d3f5; box-shadow: 0 16px 38px rgba(27,40,76,.09); }
     .product-art { position: relative; display: grid; height: 166px; place-items: center; overflow: hidden; background: radial-gradient(circle at 30% 20%, #edf0ff, #dfe5ff 75%); }
-    .product-art::after { position: absolute; right: -30px; bottom: -82px; width: 180px; height: 180px; border: 1px solid rgba(37,99,235,.15); border-radius: 50%; content: ""; }
+    .product-art > img { width: 100%; height: 100%; object-fit: cover; }
+    .product-art > img.image-fallback { padding: 28px; object-fit: contain; }
     .product-art .bi { position: relative; z-index: 1; color: var(--blue); font-size: 3.8rem; filter: drop-shadow(0 10px 8px rgba(38,57,135,.16)); }
     .product-copy { padding: 17px; }
     .product-category { color: var(--blue); font-size: .67rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
@@ -500,6 +505,7 @@
           <div class="hero-coverage"><span>Fiber coverage areas</span><strong id="hero-coverage-list">Ongata Rongai · Bungoma · Wangige (near Kwa Bishop stage)</strong></div>
         </div>
         <div class="hero-art" role="group" aria-label="Sample Coregrazer Fiber and Security Hub status dashboard">
+          <img class="hero-photo" src="assets/images/hero/fiber-technician.jpg" alt="Telecommunications technician installing fiber equipment" fetchpriority="high" data-image-fallback="assets/images/image-fallback.svg">
           <div class="hub-backdrop" aria-hidden="true"></div>
           <div class="hub-float top">
             <span class="hub-float-icon" aria-hidden="true"><i class="bi bi-diagram-3"></i></span>
@@ -557,6 +563,7 @@
             <a class="text-link" href="#internet">See packages <span aria-hidden="true">→</span></a>
           </article>
           <article class="service-card">
+            <img class="service-photo" src="assets/images/services/cctv-perimeter.jpg" alt="Security camera mounted on a building perimeter" loading="lazy" decoding="async" data-image-fallback="assets/images/image-fallback.svg">
             <span class="service-icon" aria-hidden="true"><i class="bi bi-camera-video-fill"></i></span>
             <h3>CCTV installations</h3><p>Camera installation, remote viewing setup, and maintenance.</p>
             <ul class="service-features">
@@ -567,6 +574,7 @@
             <button class="text-link" type="button" data-service-options="cctv">Plan an installation <span aria-hidden="true">→</span></button>
           </article>
           <article class="service-card">
+            <img class="service-photo" src="assets/images/services/electric-fence.jpg" alt="Electric fence warning sign at a protected perimeter" loading="lazy" decoding="async" data-image-fallback="assets/images/image-fallback.svg">
             <span class="service-icon" aria-hidden="true"><i class="bi bi-shield-fill"></i><i class="bi bi-lightning-charge-fill service-icon-accent"></i></span>
             <h3>Electric fencing</h3><p>Perimeter protection with energizers and alarm integration.</p>
             <ul class="service-features">
@@ -577,6 +585,7 @@
             <button class="text-link" type="button" data-service-options="electric_fence">Secure your perimeter <span aria-hidden="true">→</span></button>
           </article>
           <article class="service-card">
+            <img class="service-photo" src="assets/images/services/satellite-dish.jpg" alt="Satellite dish installed outdoors" loading="lazy" decoding="async" data-image-fallback="assets/images/image-fallback.svg">
             <span class="service-icon" aria-hidden="true"><i class="bi bi-tv-fill"></i></span>
             <h3>DStv installations</h3><p>Dish mounting, decoder setup, signal alignment, and ExtraView.</p>
             <ul class="service-features">
@@ -829,6 +838,13 @@
       "use strict";
 
       const state = { plans: [], products: [], siteSettings: {}, cart: new Map(), neighborhoodRequest: null, neighborhoodTimer: null, activeSuggestionIndex: -1, activePlanFilter: "all", activeServiceOptions: [], activeProductFilter: "all" };
+      document.addEventListener("error", function (event) {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement) || image.dataset.imageFallbackHandled) return;
+        image.dataset.imageFallbackHandled = "true";
+        image.classList.add("image-fallback");
+        image.src = image.dataset.imageFallback || "assets/images/image-fallback.svg";
+      }, true);
       const packageGrid = document.getElementById("package-grid");
       const productGrid = document.getElementById("product-grid");
       const serviceDialog = document.getElementById("service-dialog");
@@ -1009,8 +1025,9 @@
           return;
         }
         productGrid.innerHTML = products.map(function (product) {
+          const imagePath = product.image_path || "assets/images/image-fallback.svg";
           return '<article class="product-card">' +
-            '            <div class="product-art">' + iconForCategory(product.category) + "</div>" +
+            '<div class="product-art"><img src="' + escapeHtml(imagePath) + '" alt="' + escapeHtml(product.name) + '" loading="lazy" decoding="async" data-image-fallback="assets/images/image-fallback.svg"></div>' +
             '<div class="product-copy"><span class="product-category">' + escapeHtml(product.category) + "</span>" +
             "<h3>" + escapeHtml(product.name) + "</h3>" +
             "<p>" + escapeHtml(product.description || "Contact our team for more information.") + "</p>" +

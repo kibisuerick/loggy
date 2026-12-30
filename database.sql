@@ -286,3 +286,46 @@ VALUES
     ('Single-Mode Optical Patch Cord (SC/UPC, 3m)', 'single-mode-optical-patch-cord-sc-upc-3m', 'CG-FIB-PC-SCUPC-3M', 'Fiber Accessories', '3m single-mode OS2 patch cord with SC/UPC connectors for compatible optical equipment.', 650.00, 40, 0),
     ('PLC Fiber Splitter (1x8, SC/UPC)', 'plc-fiber-splitter-1x8-sc-upc', 'CG-FIB-SPL-1X8', 'Fiber Accessories', '1x8 single-mode PLC splitter with SC/UPC connectors for passive FTTH distribution.', 900.00, 25, 0),
     ('PLC Fiber Splitter (1x16, SC/UPC)', 'plc-fiber-splitter-1x16-sc-upc', 'CG-FIB-SPL-1X16', 'Fiber Accessories', '1x16 single-mode PLC splitter with SC/UPC connectors for passive FTTH distribution.', 1500.00, 20, 0);
+
+UPDATE products
+SET image_path = CASE slug
+    WHEN 'dual-band-wifi-router' THEN 'assets/images/products/wireless-router.jpg'
+    WHEN '8-port-gigabit-switch' THEN 'assets/images/products/optical-network-rack.jpg'
+    WHEN 'cat6-ethernet-cable-305m' THEN 'assets/images/products/fiber-cable-reels.jpg'
+    WHEN 'fiber-patch-cord-scapc' THEN 'assets/images/products/optical-network-rack.jpg'
+    WHEN 'rj45-crimping-tool' THEN 'assets/images/image-fallback.svg'
+    WHEN 'outdoor-drop-fiber-1km-1core-g657a1' THEN 'assets/images/products/fiber-cable-reels.jpg'
+    WHEN 'outdoor-drop-fiber-2km-1core-g657a1' THEN 'assets/images/products/fiber-cable-reels.jpg'
+    WHEN 'outdoor-drop-fiber-1km-2core-g657a1' THEN 'assets/images/products/fiber-cable-reels.jpg'
+    WHEN 'outdoor-drop-fiber-2km-2core-g657a1' THEN 'assets/images/products/fiber-cable-reels.jpg'
+    WHEN 'indoor-ftth-fiber-1km-1core-lszh' THEN 'assets/images/products/fiber-cable-reels.jpg'
+    WHEN 'indoor-ftth-fiber-1km-2core-lszh' THEN 'assets/images/products/fiber-cable-reels.jpg'
+    WHEN 'gigabit-sm-sc-upc-media-converter-pair' THEN 'assets/images/products/optical-network-rack.jpg'
+    WHEN 'gpon-epon-olt-4-port' THEN 'assets/images/products/server-rack.jpg'
+    WHEN 'gpon-epon-olt-8-port' THEN 'assets/images/products/server-rack.jpg'
+    WHEN 'sc-upc-fast-field-connectors-10-pack' THEN 'assets/images/products/optical-network-rack.jpg'
+    WHEN 'single-mode-optical-patch-cord-sc-upc-3m' THEN 'assets/images/products/optical-network-rack.jpg'
+    WHEN 'plc-fiber-splitter-1x8-sc-upc' THEN 'assets/images/products/optical-network-rack.jpg'
+    WHEN 'plc-fiber-splitter-1x16-sc-upc' THEN 'assets/images/products/optical-network-rack.jpg'
+END
+WHERE (image_path IS NULL OR image_path = '')
+  AND slug IN (
+    'dual-band-wifi-router',
+    '8-port-gigabit-switch',
+    'cat6-ethernet-cable-305m',
+    'fiber-patch-cord-scapc',
+    'rj45-crimping-tool',
+    'outdoor-drop-fiber-1km-1core-g657a1',
+    'outdoor-drop-fiber-2km-1core-g657a1',
+    'outdoor-drop-fiber-1km-2core-g657a1',
+    'outdoor-drop-fiber-2km-2core-g657a1',
+    'indoor-ftth-fiber-1km-1core-lszh',
+    'indoor-ftth-fiber-1km-2core-lszh',
+    'gigabit-sm-sc-upc-media-converter-pair',
+    'gpon-epon-olt-4-port',
+    'gpon-epon-olt-8-port',
+    'sc-upc-fast-field-connectors-10-pack',
+    'single-mode-optical-patch-cord-sc-upc-3m',
+    'plc-fiber-splitter-1x8-sc-upc',
+    'plc-fiber-splitter-1x16-sc-upc'
+  );

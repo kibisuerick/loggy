@@ -51,6 +51,38 @@ foreach ($defaultProducts as [$name, $slug, $sku, $category, $description, $pric
     ]);
 }
 
+$defaultProductImages = [
+    'dual-band-wifi-router' => 'assets/images/products/wireless-router.jpg',
+    '8-port-gigabit-switch' => 'assets/images/products/optical-network-rack.jpg',
+    'cat6-ethernet-cable-305m' => 'assets/images/products/fiber-cable-reels.jpg',
+    'fiber-patch-cord-scapc' => 'assets/images/products/optical-network-rack.jpg',
+    'rj45-crimping-tool' => 'assets/images/image-fallback.svg',
+    'outdoor-drop-fiber-1km-1core-g657a1' => 'assets/images/products/fiber-cable-reels.jpg',
+    'outdoor-drop-fiber-2km-1core-g657a1' => 'assets/images/products/fiber-cable-reels.jpg',
+    'outdoor-drop-fiber-1km-2core-g657a1' => 'assets/images/products/fiber-cable-reels.jpg',
+    'outdoor-drop-fiber-2km-2core-g657a1' => 'assets/images/products/fiber-cable-reels.jpg',
+    'indoor-ftth-fiber-1km-1core-lszh' => 'assets/images/products/fiber-cable-reels.jpg',
+    'indoor-ftth-fiber-1km-2core-lszh' => 'assets/images/products/fiber-cable-reels.jpg',
+    'gigabit-sm-sc-upc-media-converter-pair' => 'assets/images/products/optical-network-rack.jpg',
+    'gpon-epon-olt-4-port' => 'assets/images/products/server-rack.jpg',
+    'gpon-epon-olt-8-port' => 'assets/images/products/server-rack.jpg',
+    'sc-upc-fast-field-connectors-10-pack' => 'assets/images/products/optical-network-rack.jpg',
+    'single-mode-optical-patch-cord-sc-upc-3m' => 'assets/images/products/optical-network-rack.jpg',
+    'plc-fiber-splitter-1x8-sc-upc' => 'assets/images/products/optical-network-rack.jpg',
+    'plc-fiber-splitter-1x16-sc-upc' => 'assets/images/products/optical-network-rack.jpg',
+];
+$fillProductImage = $pdo->prepare(
+    "UPDATE products
+     SET image_path = :image_path
+     WHERE slug = :slug AND (image_path IS NULL OR image_path = '')"
+);
+foreach ($defaultProductImages as $slug => $imagePath) {
+    $fillProductImage->execute([
+        'image_path' => $imagePath,
+        'slug' => $slug,
+    ]);
+}
+
 $plans = $pdo->query(
     'SELECT id, name, slug, speed_mbps, price_kes, description, is_popular
      FROM internet_plans
@@ -59,7 +91,7 @@ $plans = $pdo->query(
 )->fetchAll();
 
 $products = $pdo->query(
-    'SELECT id, name, slug, sku, category, description, price_kes, stock_quantity, is_featured
+    'SELECT id, name, slug, sku, category, description, price_kes, stock_quantity, image_path, is_featured
      FROM products
      WHERE is_active = 1 AND stock_quantity > 0
      ORDER BY is_featured DESC, category ASC, name ASC'

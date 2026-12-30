@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-labelledby="title">
+  <title id="title">Coregrazer network image placeholder</title>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#10264b"/>
+      <stop offset="1" stop-color="#081226"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#2563eb" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#2563eb" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="420" rx="28" fill="url(#background)"/>
+  <circle cx="320" cy="210" r="155" fill="url(#glow)"/>
+  <g fill="none" stroke="#a3e635" stroke-linecap="round" stroke-width="8">
+    <path d="M208 210h96m32 0h96M320 142v136"/>
+    <circle cx="192" cy="210" r="18" fill="#081226"/>
+    <circle cx="320" cy="128" r="18" fill="#081226"/>
+    <circle cx="320" cy="292" r="18" fill="#081226"/>
+    <circle cx="448" cy="210" r="18" fill="#081226"/>
+  </g>
+  <text x="320" y="365" fill="#dbe7ff" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle">COREGRAZER NETWORKING</text>
+</svg>
