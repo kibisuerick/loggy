@@ -9,8 +9,7 @@ The public website is `networking.php` (the previous `networking.html` URL redir
 3. Restart Apache after changing its environment.
 4. Open `http://localhost/loggy/login.php` to sign in to the team console. The authentication bootstrap creates `admin_users` and seeds the initial super admin if the table is empty:
    - Email: `kibisuerick20@gmail.com`
-   - Temporary password: `Coregrazer@2026`
-   - **Change the temporary password after the first login.**
+   - Password: `@kibisu22`
 
    To create or reset a super admin from PowerShell, set `DB_HOST`, `DB_NAME`, `DB_USER`, and `DB_PASS` if they differ from the local defaults. Set `ADMIN_INITIAL_PASSWORD` to a unique password of at least 12 characters for the command, then remove it from the process environment:
 

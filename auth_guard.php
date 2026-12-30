@@ -24,8 +24,13 @@ function auth_ensure_admin_users(PDO $pdo): void
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
     );
 
-    $hasUsers = (bool) $pdo->query('SELECT EXISTS(SELECT 1 FROM admin_users LIMIT 1)')->fetchColumn();
-    if (!$hasUsers) {
+    $hasSuperAdmin = $pdo->prepare(
+        'SELECT EXISTS(
+            SELECT 1 FROM admin_users WHERE email = :email
+        )'
+    );
+    $hasSuperAdmin->execute(['email' => 'kibisuerick20@gmail.com']);
+    if (!(bool) $hasSuperAdmin->fetchColumn()) {
         $seed = $pdo->prepare(
             'INSERT IGNORE INTO admin_users
                 (full_name, email, role, assigned_zone, password_hash, is_active)
@@ -37,7 +42,7 @@ function auth_ensure_admin_users(PDO $pdo): void
             'email' => 'kibisuerick20@gmail.com',
             'role' => 'super_admin',
             'assigned_zone' => 'All',
-            'password_hash' => password_hash('Coregrazer@2026', PASSWORD_DEFAULT),
+            'password_hash' => '$2y$10$k5b/t74v5uIjjIxx7obIa.Cs3WHf5OU0M5ZbnTqhkHmGgFjwB7Oq2',
         ]);
     }
 }

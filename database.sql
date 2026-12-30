@@ -40,6 +40,18 @@ CREATE TABLE IF NOT EXISTS admin_users (
     KEY idx_admin_users_active_role (is_active, role)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+INSERT IGNORE INTO admin_users
+    (full_name, email, role, assigned_zone, password_hash, is_active)
+VALUES
+    (
+        'Erick Kibisu',
+        'kibisuerick20@gmail.com',
+        'super_admin',
+        'All',
+        '$2y$10$k5b/t74v5uIjjIxx7obIa.Cs3WHf5OU0M5ZbnTqhkHmGgFjwB7Oq2',
+        1
+    );
+
 CREATE TABLE IF NOT EXISTS internet_plans (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     name VARCHAR(80) NOT NULL,
