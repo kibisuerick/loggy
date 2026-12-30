@@ -41,6 +41,21 @@ CREATE TABLE IF NOT EXISTS internet_plans (
     KEY idx_internet_plans_active_order (is_active, sort_order)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS service_packages (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    service_type VARCHAR(32) NOT NULL,
+    slug VARCHAR(100) NOT NULL,
+    name VARCHAR(160) NOT NULL,
+    description TEXT NOT NULL,
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
+    sort_order SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_service_packages_type_slug (service_type, slug),
+    KEY idx_service_packages_active_order (service_type, is_active, sort_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS products (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     name VARCHAR(160) NOT NULL,
@@ -223,6 +238,18 @@ ON DUPLICATE KEY UPDATE
     is_popular = VALUES(is_popular),
     is_active = 1,
     sort_order = VALUES(sort_order);
+
+INSERT IGNORE INTO service_packages (service_type, slug, name, description, sort_order)
+VALUES
+    ('cctv', 'residential-4-camera-kit', 'Residential 4-Camera Kit', 'Four HD/IP night-vision cameras, mobile viewing setup, and DVR/NVR recording for a home.', 1),
+    ('cctv', 'commercial-8-camera-kit', 'Commercial 8-Camera Kit', 'Eight-camera coverage for a shop or workplace, with remote viewing and recording setup.', 2),
+    ('cctv', 'cctv-maintenance-upgrade', 'Maintenance / Upgrade', 'CCTV fault diagnosis, camera replacements, recording upgrades, and maintenance.', 3),
+    ('electric_fence', 'wall-top-perimeter', 'Wall-Top Perimeter', 'Wall-top electric fencing with an appropriately sized energizer and alarm connection.', 1),
+    ('electric_fence', 'high-security-razor-electric', 'High-Security Razor + Electric', 'Combined razor wire and electric perimeter protection with alarm integration.', 2),
+    ('electric_fence', 'energizer-repair', 'Energizer Repair', 'Energizer, battery, siren, and perimeter fault inspection and repair.', 3),
+    ('dstv', 'new-dish-decoder-setup', 'New Dish + Decoder Setup', 'Dish mounting, LNB alignment, decoder setup, and signal verification.', 1),
+    ('dstv', 'extraview-multi-room', 'ExtraView Multi-Room', 'ExtraView decoder connection and cabling for additional rooms or viewing points.', 2),
+    ('dstv', 'signal-realignment', 'Signal Re-alignment', 'Signal diagnosis, dish realignment, LNB checks, and reception troubleshooting.', 3);
 
 INSERT INTO products
     (name, slug, sku, category, description, price_kes, stock_quantity, is_featured)

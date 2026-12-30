@@ -8,7 +8,9 @@
   <title>Coregrazer Technologies | Connectivity, secured</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <style>
     :root {
       color-scheme: light;
@@ -19,7 +21,7 @@
       --blue-dark: #1d4ed8;
       --lime: #a3e635;
       --paper: #f7f8fb;
-      --line: #e6e9f1;
+      --line: #e1e6f0;
       --white: #fff;
       --shadow: 0 24px 70px rgba(27, 40, 76, .12);
       --radius: 22px;
@@ -42,17 +44,20 @@
     .section-heading { max-width: 650px; margin-bottom: 38px; }
     .section-heading h2 { margin: 0; font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.08; letter-spacing: -.055em; }
     .section-heading > p:last-child { margin: 16px 0 0; color: var(--muted); font-size: 1.02rem; }
-    .button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 9px; border: 0; border-radius: 999px; padding: 0 21px; background: var(--blue); color: var(--white); font-weight: 750; transition: background .2s, transform .2s, box-shadow .2s; }
+    .button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 9px; border: 0; border-radius: 999px; padding: 0 21px; background: var(--blue); color: var(--white); font-weight: 750; box-shadow: 0 5px 13px rgba(37,99,235,.13); transition: background .2s, transform .2s, box-shadow .2s; }
     .button:hover { transform: translateY(-2px); background: var(--blue-dark); box-shadow: 0 10px 24px rgba(37, 99, 235, .2); }
-    .button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid #97aafc; outline-offset: 3px; }
+    .button:active { transform: translateY(0); }
+    .button:disabled { transform: none; box-shadow: none; opacity: .6; cursor: wait; }
+    .button:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid #97aafc; outline-offset: 3px; }
     .button-light { background: var(--white); color: var(--navy); }
     .button-light:hover { background: var(--lime); color: var(--navy); }
-    .button-quiet { min-height: 40px; padding: 0 16px; background: #eef1ff; color: var(--blue); }
+    .button-quiet { min-height: 44px; padding: 0 16px; background: #eef1ff; color: #1747b8; box-shadow: none; }
     .button-quiet:hover { background: #e0e6ff; box-shadow: none; }
-    .text-link { display: inline-flex; align-items: center; gap: 8px; color: var(--blue); font-weight: 750; }
+    .text-link { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; color: #1747b8; font-weight: 750; }
     .text-link:hover { gap: 12px; }
 
     .site-header { position: sticky; z-index: 20; top: 0; border-bottom: 1px solid rgba(230, 233, 241, .82); background: rgba(255, 255, 255, .93); backdrop-filter: blur(18px); }
+    #internet { scroll-margin-top: 132px; }
     .utility-bar { border-bottom: 1px solid var(--line); background: #f8fafc; color: #56617b; }
     .utility-inner { display: flex; min-height: 40px; align-items: center; justify-content: space-between; gap: 20px; }
     .utility-tagline { margin: 0; color: #35415d; font-size: .85rem; font-weight: 750; letter-spacing: .01em; }
@@ -69,7 +74,8 @@
     .nav-links { display: flex; align-items: center; gap: 26px; color: #56617b; font-size: .88rem; font-weight: 650; }
     .nav-links a:hover { color: var(--blue); }
     .header-actions { display: flex; align-items: center; gap: 12px; }
-    .cart-button { position: relative; display: inline-flex; height: 44px; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 999px; padding: 0 14px; background: white; color: var(--ink); font-size: .86rem; font-weight: 750; }
+    .cart-button { position: relative; display: inline-flex; min-height: 44px; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 999px; padding: 0 14px; background: white; color: var(--ink); font-size: .86rem; font-weight: 750; transition: border-color .2s, box-shadow .2s, transform .2s; }
+    .cart-button:hover { transform: translateY(-1px); border-color: #b7c8f5; box-shadow: 0 7px 18px rgba(17,34,75,.08); }
     .cart-count { display: grid; min-width: 21px; height: 21px; place-items: center; border-radius: 999px; padding: 0 5px; background: var(--blue); color: white; font-size: .7rem; }
     .menu-button { display: none; width: 44px; height: 44px; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: white; color: var(--navy); }
 
@@ -98,7 +104,7 @@
     .hub-float.top { justify-self: end; }
     .hub-float.bottom { justify-self: start; }
     .hub-float-icon { display: grid; width: 32px; height: 32px; flex: 0 0 auto; place-items: center; border-radius: 10px; background: rgba(163, 230, 53, .15); color: var(--lime); }
-    .hub-float-icon svg { width: 17px; height: 17px; }
+    .hub-float-icon .bi { font-size: 1.05rem; line-height: 1; }
     .hub-float strong { display: block; color: #f7f9ff; font-size: .72rem; line-height: 1.25; }
     .hub-float small { display: block; margin-top: 2px; color: #aab8d0; font-size: .65rem; }
     .hub-card { position: relative; z-index: 1; display: grid; width: min(100%, 470px); justify-self: center; gap: 17px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 21px; padding: 21px; background: linear-gradient(145deg, rgba(20, 37, 71, .97), rgba(10, 22, 46, .97)); box-shadow: 0 30px 80px rgba(1, 8, 24, .34), inset 0 1px rgba(255, 255, 255, .08); backdrop-filter: blur(18px); }
@@ -112,8 +118,7 @@
     .hub-state i, .hub-metric-value i { width: 6px; height: 6px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 10px rgba(163, 230, 53, .7); }
     .hub-metrics { display: grid; gap: 8px; }
     .hub-metric { display: grid; min-width: 0; align-items: center; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; border: 1px solid rgba(255, 255, 255, .075); border-radius: 13px; padding: 10px 11px; background: rgba(4, 13, 31, .48); }
-    .hub-metric-icon { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 9px; background: rgba(37, 99, 235, .2); color: #91b4ff; }
-    .hub-metric-icon svg { width: 17px; height: 17px; }
+    .hub-metric-icon { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 10px; background: rgba(37, 99, 235, .2); color: #a9c5ff; font-size: 1rem; }
     .hub-metric-label { display: block; color: #9cabc4; font-size: .65rem; }
     .hub-metric-value { display: flex; align-items: center; gap: 6px; color: #f7f9ff; font-size: .75rem; font-weight: 750; white-space: nowrap; }
     .hub-metric-value em { color: #c9d4e8; font-size: .67rem; font-style: normal; font-weight: 600; }
@@ -122,23 +127,37 @@
     .trust-strip { border-bottom: 1px solid var(--line); background: #fff; }
     .trust-inner { display: grid; min-height: 92px; align-items: center; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
     .trust-item { display: inline-flex; min-width: 0; align-items: center; gap: 10px; color: #35415d; font-size: .8rem; font-weight: 750; line-height: 1.35; }
-    .trust-item svg { width: 20px; height: 20px; flex: 0 0 auto; color: var(--blue); }
+    .trust-item .bi { width: 22px; flex: 0 0 auto; color: var(--blue); font-size: 1.15rem; text-align: center; }
 
     .services { background: var(--paper); }
     .service-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-    .service-card { display: flex; min-height: 243px; flex-direction: column; align-items: flex-start; border: 1px solid var(--line); border-radius: 18px; padding: 23px; background: var(--white); transition: transform .2s, box-shadow .2s, border-color .2s; }
-    .service-card:hover { transform: translateY(-4px); border-color: #d3daf5; box-shadow: 0 18px 42px rgba(31, 47, 94, .08); }
+    .service-card { display: flex; min-height: 243px; flex-direction: column; align-items: flex-start; border: 1px solid var(--line); border-radius: 18px; padding: 23px; background: var(--white); box-shadow: 0 4px 16px rgba(27,40,76,.025); transition: transform .2s, box-shadow .2s, border-color .2s; }
+    .service-card:hover { transform: translateY(-4px); border-color: #c4d2f6; box-shadow: 0 18px 42px rgba(31, 47, 94, .09); }
     .service-icon { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 15px; background: #eef1ff; color: var(--blue); }
-    .service-icon svg { width: 24px; height: 24px; }
+    .service-icon .bi { font-size: 1.35rem; line-height: 1; }
+    .service-icon { position: relative; }
+    .service-icon-accent { position: absolute; right: -5px; bottom: -5px; display: grid; width: 23px; height: 23px; place-items: center; border: 2px solid #fff; border-radius: 50%; background: var(--lime); color: #355b00; font-size: .75rem !important; }
     .service-card h3 { margin: 20px 0 7px; font-size: 1.02rem; letter-spacing: -.025em; }
     .service-card p { margin: 0 0 17px; color: var(--muted); font-size: .83rem; }
     .service-card .text-link { margin-top: auto; font-size: .81rem; }
+    .service-features { display: grid; gap: 8px; width: 100%; margin: 0 0 18px; padding: 0; color: #46536c; font-size: .74rem; line-height: 1.4; list-style: none; }
+    .service-features li { display: flex; align-items: flex-start; gap: 7px; }
+    .service-features .bi { flex: 0 0 auto; margin-top: 1px; color: #4f7c0a; font-size: .83rem; }
 
     .plans { background: #fff; }
     .section-top { display: flex; align-items: end; justify-content: space-between; gap: 20px; }
     .section-top .section-heading { margin-bottom: 0; }
-    .package-grid { display: grid; grid-template-columns: repeat(4, 1fr); align-items: stretch; gap: 16px; margin-top: 38px; }
-    .package-card { position: relative; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 20px; padding: 24px 22px; background: white; }
+    .package-grid { display: grid; grid-template-columns: repeat(4, 1fr); align-items: stretch; gap: 16px; margin-top: 38px; border-radius: 23px; }
+    .plan-filters { display: flex; flex-wrap: wrap; gap: 9px; margin: 30px 0 -18px; }
+    .plan-filter { min-height: 44px; border: 1px solid var(--line); border-radius: 999px; padding: 0 15px; background: #fff; color: #46536c; font-size: .77rem; font-weight: 750; transition: border-color .2s, color .2s, background .2s, box-shadow .2s; }
+    .plan-filter:hover { border-color: #b6c7f7; color: var(--blue); }
+    .plan-filter[aria-pressed="true"] { border-color: var(--blue); background: #eef2ff; color: var(--blue); box-shadow: inset 0 0 0 1px rgba(37,99,235,.08); }
+    .package-grid.spotlight { animation: plans-spotlight 1.15s ease-out; }
+    @keyframes plans-spotlight { 0%, 100% { box-shadow: 0 0 0 0 rgba(37,99,235,0); } 28% { box-shadow: 0 0 0 9px rgba(37,99,235,.10); } 65% { box-shadow: 0 0 0 3px rgba(37,99,235,.045); } }
+    .package-grid.spotlight .package-card { animation: card-spotlight 1.15s ease-out; }
+    @keyframes card-spotlight { 0%, 100% { border-color: var(--line); } 30% { border-color: rgba(37,99,235,.58); } }
+    .package-card { position: relative; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 20px; padding: 24px 22px; background: white; box-shadow: 0 5px 18px rgba(27,40,76,.035); transition: transform .2s, border-color .2s, box-shadow .2s; }
+    .package-card:hover { transform: translateY(-4px); border-color: #c6d3f5; box-shadow: 0 18px 42px rgba(27,40,76,.10); }
     .package-card.featured { border: 1.5px solid var(--blue); box-shadow: 0 16px 50px rgba(37, 99, 235, .12); }
     .package-tag { position: absolute; top: -12px; right: 18px; border-radius: 999px; padding: 4px 11px; background: var(--blue); color: white; font-size: .65rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
     .package-card h3 { margin: 3px 0; font-size: 1.1rem; }
@@ -146,6 +165,8 @@
     .plan-price { margin: 20px 0 3px; font-size: 1.9rem; font-weight: 850; letter-spacing: -.06em; }
     .plan-price span { color: var(--muted); font-size: .78rem; font-weight: 600; letter-spacing: 0; }
     .package-card p { min-height: 52px; margin: 12px 0 20px; color: var(--muted); font-size: .8rem; }
+    .plan-card-icon { display: grid; width: 42px; height: 42px; place-items: center; margin-bottom: 14px; border: 1px solid #dfe7fc; border-radius: 13px; background: #f0f4ff; color: var(--blue); font-size: 1.15rem; }
+    .package-card.featured .plan-card-icon { border-color: rgba(163,230,53,.28); background: rgba(163,230,53,.13); color: #416d05; }
     .package-card .button { width: 100%; margin-top: auto; }
     .loading-card { min-height: 260px; border-radius: 20px; background: linear-gradient(100deg, #f1f3f8 25%, #e8ebf3 37%, #f1f3f8 63%); background-size: 400% 100%; animation: shimmer 1.4s infinite; }
     @keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
@@ -165,17 +186,18 @@
     .shop-tools { display: flex; align-items: center; gap: 10px; }
     .shop-tools select { min-height: 44px; border: 1px solid var(--line); border-radius: 999px; padding: 0 34px 0 15px; background: white; color: var(--ink); }
     .product-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 36px; }
-    .product-card { overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: white; }
+    .product-card { overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: white; box-shadow: 0 5px 18px rgba(27,40,76,.025); transition: transform .2s, border-color .2s, box-shadow .2s; }
+    .product-card:hover { transform: translateY(-3px); border-color: #c6d3f5; box-shadow: 0 16px 38px rgba(27,40,76,.09); }
     .product-art { position: relative; display: grid; height: 166px; place-items: center; overflow: hidden; background: radial-gradient(circle at 30% 20%, #edf0ff, #dfe5ff 75%); }
     .product-art::after { position: absolute; right: -30px; bottom: -82px; width: 180px; height: 180px; border: 1px solid rgba(37,99,235,.15); border-radius: 50%; content: ""; }
-    .product-art svg { position: relative; z-index: 1; width: 75px; height: 75px; color: var(--blue); filter: drop-shadow(0 10px 8px rgba(38,57,135,.16)); }
+    .product-art .bi { position: relative; z-index: 1; color: var(--blue); font-size: 3.8rem; filter: drop-shadow(0 10px 8px rgba(38,57,135,.16)); }
     .product-copy { padding: 17px; }
     .product-category { color: var(--blue); font-size: .67rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
     .product-copy h3 { min-height: 44px; margin: 7px 0 4px; font-size: .96rem; line-height: 1.35; }
     .product-copy p { min-height: 38px; margin: 0 0 14px; color: var(--muted); font-size: .76rem; }
     .product-buy { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .product-price { font-size: 1.02rem; font-weight: 850; letter-spacing: -.03em; }
-    .product-buy .button { min-height: 38px; padding-inline: 13px; font-size: .76rem; }
+    .product-buy .button { min-height: 44px; padding-inline: 13px; font-size: .76rem; }
     .shop-note { margin: 22px 0 0; color: var(--muted); font-size: .78rem; }
 
     .difference { background: white; }
@@ -226,22 +248,27 @@
     .footer-bottom { display: flex; justify-content: space-between; gap: 20px; border-top: 1px solid rgba(255,255,255,.12); padding-top: 17px; color: #96a0b7; font-size: .7rem; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
 
-    dialog { width: min(560px, calc(100% - 28px)); max-height: min(90vh, 800px); overflow: auto; border: 0; border-radius: 22px; padding: 0; color: var(--ink); box-shadow: 0 28px 90px rgba(5, 14, 38, .3); }
-    dialog::backdrop { background: rgba(7, 14, 33, .62); backdrop-filter: blur(4px); }
+    dialog { width: min(560px, calc(100% - 28px)); max-height: min(90vh, 800px); overflow: auto; border: 1px solid rgba(255,255,255,.55); border-radius: 24px; padding: 0; color: var(--ink); box-shadow: 0 28px 90px rgba(5, 14, 38, .3); }
+    dialog[open] { animation: dialog-enter .2s ease-out both; }
+    dialog::backdrop { background: rgba(7, 14, 33, .62); backdrop-filter: blur(4px); animation: backdrop-enter .18s ease-out both; }
+    @keyframes dialog-enter { from { opacity: 0; transform: translateY(10px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes backdrop-enter { from { background: rgba(7,14,33,0); } to { background: rgba(7,14,33,.62); } }
     .dialog-inner { padding: 27px; }
     .dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; margin-bottom: 21px; }
     .dialog-head h2 { margin: 0; font-size: 1.45rem; letter-spacing: -.045em; }
     .dialog-head p { margin: 5px 0 0; color: var(--muted); font-size: .81rem; }
-    .close-button { display: grid; width: 36px; height: 36px; flex: 0 0 auto; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: white; color: var(--ink); font-size: 1.2rem; }
+    .close-button { display: grid; width: 44px; height: 44px; flex: 0 0 auto; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: white; color: var(--ink); font-size: 1.2rem; transition: background .2s, border-color .2s, transform .2s; }
+    .close-button:hover { transform: rotate(4deg); border-color: #cbd4e4; background: #f5f7fb; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
     .field { display: grid; gap: 6px; }
     .field.full { grid-column: 1 / -1; }
     .field label { color: #39445f; font-size: .74rem; font-weight: 750; }
-    .field input, .field select, .field textarea { width: 100%; min-height: 44px; border: 1px solid #dfe3ed; border-radius: 11px; padding: 10px 12px; background: white; color: var(--ink); font-size: .86rem; }
+    .field input, .field select, .field textarea { width: 100%; min-height: 48px; border: 1px solid #dfe3ed; border-radius: 11px; padding: 10px 12px; background: white; color: var(--ink); font-size: .86rem; transition: border-color .18s, box-shadow .18s; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: #8eabf5; box-shadow: 0 0 0 3px rgba(37,99,235,.10); outline: none; }
     .field textarea { min-height: 86px; resize: vertical; }
     .area-autocomplete-field { position: relative; z-index: 3; align-self: start; }
     .area-suggestions { position: absolute; z-index: 30; top: calc(100% + 5px); right: 0; left: 0; max-height: 220px; overflow: auto; border: 1px solid #dfe3ed; border-radius: 12px; background: #fff; box-shadow: 0 14px 34px rgba(19, 32, 62, .16); }
-    .area-suggestion { display: block; width: 100%; border: 0; padding: 10px 13px; background: #fff; color: var(--ink); font-size: .84rem; text-align: left; cursor: pointer; }
+    .area-suggestion { display: block; width: 100%; min-height: 44px; border: 0; padding: 10px 13px; background: #fff; color: var(--ink); font-size: .84rem; text-align: left; cursor: pointer; }
     .area-suggestion:hover, .area-suggestion.active { background: #eef2ff; color: var(--blue); }
     .area-suggestions-empty { padding: 11px 13px; color: var(--muted); font-size: .78rem; line-height: 1.45; }
     [hidden] { display: none !important; }
@@ -250,6 +277,15 @@
     .payment-note p { margin: 4px 0 0; color: #61704f; line-height: 1.5; }
     .payment-note .field { margin-top: 12px; }
     .dialog-submit { width: 100%; margin-top: 16px; }
+    #service-options-dialog { width: min(700px, calc(100% - 28px)); }
+    .service-options-intro { margin: -8px 0 18px; color: var(--muted); font-size: .86rem; }
+    .service-options-list { display: grid; gap: 12px; }
+    .service-option { display: flex; align-items: center; justify-content: space-between; gap: 18px; border: 1px solid var(--line); border-radius: 15px; padding: 16px; background: #fff; }
+    .service-option h3 { margin: 0 0 5px; font-size: .94rem; }
+    .service-option p { margin: 0; color: var(--muted); font-size: .79rem; }
+    .service-option .button { min-height: 44px; flex: 0 0 auto; padding-inline: 15px; font-size: .76rem; }
+    .service-options-status { border: 1px solid var(--line); border-radius: 13px; padding: 15px; color: var(--muted); font-size: .84rem; }
+    .service-options-status.error { border-color: #f1cccc; background: #fff8f8; color: #8c3232; }
     .form-status { min-height: 20px; margin: 10px 0 0; color: #3e6e16; font-size: .82rem; }
     .form-status.error { color: #a13737; }
     .cart-items { display: grid; gap: 10px; margin-bottom: 18px; }
@@ -258,16 +294,21 @@
     .cart-row strong { display: block; font-size: .81rem; }
     .cart-row small { color: var(--muted); font-size: .73rem; }
     .quantity-control { display: flex; align-items: center; gap: 8px; }
-    .quantity-control button { display: grid; width: 27px; height: 27px; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: white; }
+    .quantity-control button { display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: white; color: var(--ink); font-size: 1.1rem; transition: border-color .2s, background .2s; }
+    .quantity-control button:hover { border-color: #b6c7f7; background: #f3f6ff; }
     .quantity-control span { min-width: 13px; text-align: center; font-size: .8rem; }
-    .cart-remove { border: 0; background: transparent; color: #a33a3a; font-size: .72rem; }
+    .cart-remove { min-height: 44px; border: 0; border-radius: 8px; padding: 0 8px; background: transparent; color: #a33a3a; font-size: .75rem; }
+    .cart-remove:hover { background: #fff2f2; }
     .cart-total { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 14px; font-size: .9rem; font-weight: 800; }
-    .toast { position: fixed; z-index: 50; right: 20px; bottom: 20px; max-width: min(370px, calc(100% - 40px)); transform: translateY(20px); border-radius: 12px; padding: 13px 16px; background: var(--navy); color: white; box-shadow: var(--shadow); font-size: .82rem; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+    .toast { position: fixed; z-index: 50; right: 20px; bottom: 20px; display: flex; max-width: min(370px, calc(100% - 40px)); align-items: center; gap: 10px; transform: translateY(12px); border: 1px solid rgba(255,255,255,.14); border-radius: 14px; padding: 13px 16px; background: #101f3c; color: white; box-shadow: 0 16px 42px rgba(8,18,38,.22); font-size: .82rem; line-height: 1.45; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
     .toast.show { transform: translateY(0); opacity: 1; }
+    .toast .bi { flex: 0 0 auto; color: var(--lime); font-size: 1.05rem; }
+    .dialog-toast { position: sticky; z-index: 35; top: 0; right: auto; bottom: auto; width: fit-content; max-width: 100%; margin: 0 auto 12px; transform: translateY(-8px); }
+    .dialog-toast:not(.show) { display: none; }
     .whatsapp-float { position: fixed; z-index: 45; right: 22px; bottom: 22px; display: grid; width: 52px; height: 52px; place-items: center; border: 1px solid rgba(255,255,255,.55); border-radius: 50%; background: #25d366; color: white; box-shadow: 0 9px 24px rgba(8,18,38,.22); transition: transform .2s, box-shadow .2s; }
     .whatsapp-float:hover { transform: translateY(-2px); box-shadow: 0 13px 30px rgba(8,18,38,.28); }
     .whatsapp-float svg { width: 25px; height: 25px; }
-    .toast { bottom: 86px; }
+    .toast:not(.dialog-toast) { bottom: 86px; }
 
     @media (max-width: 980px) {
       .nav-links { gap: 17px; }
@@ -293,6 +334,7 @@
     @media (max-width: 720px) {
       .wrap { width: min(100% - 36px, 560px); }
       .section { padding: 70px 0; }
+      #internet { scroll-margin-top: 116px; }
       .utility-inner { align-items: flex-start; flex-direction: column; gap: 3px; padding-block: 6px; }
       .utility-tagline { font-size: .72rem; }
       .utility-links { gap: 0; }
@@ -307,7 +349,7 @@
       .nav-links a { padding: 11px 6px; }
       .header-actions > .button { display: none; }
       .menu-button { display: grid; }
-      .cart-button { height: 41px; padding: 0 11px; font-size: .78rem; }
+      .cart-button { min-height: 44px; padding: 0 11px; font-size: .78rem; }
       .hero { padding: 59px 0 57px; }
       .hero-grid { grid-template-columns: 1fr; gap: 14px; }
       .hero h1 { max-width: 560px; font-size: clamp(3rem, 13vw, 4.7rem); }
@@ -334,6 +376,7 @@
       .product-copy h3 { font-size: .85rem; }
       .product-buy { align-items: flex-start; flex-direction: column; }
       .product-buy .button { width: 100%; }
+      .package-card .button { min-height: 48px; }
       .difference-grid, .faq-grid { grid-template-columns: 1fr; gap: 35px; }
       .difference-visual { min-height: 290px; }
       .difference-visual::before { width: 210px; height: 210px; }
@@ -343,8 +386,10 @@
       .footer-about { grid-column: 1 / -1; }
       .footer-bottom { flex-direction: column; gap: 8px; }
       .dialog-inner { padding: 21px; }
+      .service-option { align-items: stretch; flex-direction: column; gap: 12px; }
+      .service-option .button { width: 100%; }
       .whatsapp-float { right: 14px; bottom: 16px; width: 47px; height: 47px; }
-      .toast { bottom: 74px; }
+      .toast:not(.dialog-toast) { right: 14px; bottom: 74px; left: 14px; max-width: none; }
     }
     @media (max-width: 390px) {
       .wrap { width: calc(100% - 28px); }
@@ -430,7 +475,7 @@
           <h1>A better connection to <em>everything.</em></h1>
           <p>Reliable fiber for your home or business, thoughtful security installations, and the networking essentials to bring it all together.</p>
           <div class="hero-actions">
-            <a class="button button-light" href="#internet">Explore internet plans <span aria-hidden="true">→</span></a>
+            <a class="button button-light" href="#internet" id="explore-plans">Explore internet plans <span aria-hidden="true">→</span></a>
             <button class="button" type="button" data-service="general">Request a callback</button>
           </div>
           <div class="hero-proof">
@@ -442,7 +487,7 @@
         <div class="hero-art" role="group" aria-label="Sample Coregrazer Fiber and Security Hub status dashboard">
           <div class="hub-backdrop" aria-hidden="true"></div>
           <div class="hub-float top">
-            <span class="hub-float-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12h4l2-5 4 10 2-5h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="hub-float-icon" aria-hidden="true"><i class="bi bi-diagram-3"></i></span>
             <span><strong>ONE CONTROL POINT</strong><small>Fiber + site security</small></span>
           </div>
           <div class="hub-card">
@@ -453,21 +498,21 @@
             </div>
             <div class="hub-metrics">
               <div class="hub-metric">
-                <span class="hub-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 9a13 13 0 0 1 18 0M6.5 12.5a8 8 0 0 1 11 0M10 16a3 3 0 0 1 4 0M12 19h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                <span class="hub-metric-icon" aria-hidden="true"><i class="bi bi-wifi"></i></span>
                 <span><span class="hub-metric-label">Fiber Speed</span><strong class="hub-metric-value"><i></i>100 Mbps <em>Active</em></strong></span>
               </div>
               <div class="hub-metric">
-                <span class="hub-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 8h13a3 3 0 0 1 3 3v5H5a2 2 0 0 1-2-2V8Zm16 5h2v3h-2M7 8l2-3h4l3 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span class="hub-metric-icon" aria-hidden="true"><i class="bi bi-camera-video"></i></span>
                 <span><span class="hub-metric-label">Perimeter CCTV</span><strong class="hub-metric-value"><i></i>8 Cameras <em>Online</em></strong></span>
               </div>
               <div class="hub-metric">
-                <span class="hub-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m13 7-4 6h3l-1 4 4-6h-3l1-4Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></span>
+                <span class="hub-metric-icon" aria-hidden="true"><i class="bi bi-shield-check"></i></span>
                 <span><span class="hub-metric-label">Electric Fence</span><strong class="hub-metric-value"><i></i>Armed <em>• 9.2kV</em></strong></span>
               </div>
             </div>
           </div>
           <div class="hub-float bottom">
-            <span class="hub-float-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m8.5 12 2.2 2.2 4.8-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="hub-float-icon" aria-hidden="true"><i class="bi bi-shield-check"></i></span>
             <span><strong>BUILT FOR KENYA</strong><small>Connectivity + peace of mind</small></span>
           </div>
         </div>
@@ -476,10 +521,10 @@
 
     <div class="trust-strip">
       <div class="wrap trust-inner">
-        <span class="trust-item"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13v4a2 2 0 0 0 2 2h2v-8H6a2 2 0 0 0-2 2Zm16 0v4a2 2 0 0 1-2 2h-2v-8h2a2 2 0 0 1 2 2ZM14 20h-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>24/7 Local Engineer Support</span>
-        <span class="trust-item"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h5m-2 8v-4m0 0-2 2m2-2 2 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Same-Day Site Surveys</span>
-        <span class="trust-item"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M8 7h8M8 11h3m-3 4h2m4-4h2m-2 4h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>M-PESA Automated Billing</span>
-        <span class="trust-item"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 18h3V9H3v9Zm7 0h3V5h-3v13Zm7 0h3V2h-3v16ZM3 21h18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>99.9% Fiber Uptime</span>
+        <span class="trust-item"><i class="bi bi-headset" aria-hidden="true"></i>24/7 Local Engineer Support</span>
+        <span class="trust-item"><i class="bi bi-clipboard2-check" aria-hidden="true"></i>Same-Day Site Surveys</span>
+        <span class="trust-item"><i class="bi bi-phone" aria-hidden="true"></i>M-PESA Automated Billing</span>
+        <span class="trust-item"><i class="bi bi-reception-4" aria-hidden="true"></i>99.9% Fiber Uptime</span>
       </div>
     </div>
 
@@ -492,24 +537,39 @@
         </div>
         <div class="service-grid">
           <article class="service-card">
-            <span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 9a13 13 0 0 1 18 0M6.5 12.5a8 8 0 0 1 11 0M10 16a3 3 0 0 1 4 0M12 19h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+            <span class="service-icon" aria-hidden="true"><i class="bi bi-wifi"></i></span>
             <h3>Fiber internet</h3><p>Home and business connectivity with a plan matched to your usage.</p>
             <a class="text-link" href="#internet">See packages <span aria-hidden="true">→</span></a>
           </article>
           <article class="service-card">
-            <span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 8h13a3 3 0 0 1 3 3v5H5a2 2 0 0 1-2-2V8Zm16 5h2v3h-2M7 8l2-3h4l3 3M6 19h.01M17 19h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="service-icon" aria-hidden="true"><i class="bi bi-camera-video-fill"></i></span>
             <h3>CCTV installations</h3><p>Camera installation, remote viewing setup, and maintenance.</p>
-            <button class="text-link" type="button" data-service="cctv">Plan an installation <span aria-hidden="true">→</span></button>
+            <ul class="service-features">
+              <li><i class="bi bi-check2" aria-hidden="true"></i>HD &amp; IP night-vision cameras</li>
+              <li><i class="bi bi-check2" aria-hidden="true"></i>Mobile phone live viewing setup</li>
+              <li><i class="bi bi-check2" aria-hidden="true"></i>DVR/NVR recording &amp; maintenance</li>
+            </ul>
+            <button class="text-link" type="button" data-service-options="cctv">Plan an installation <span aria-hidden="true">→</span></button>
           </article>
           <article class="service-card">
-            <span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 12h8M12 8v8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+            <span class="service-icon" aria-hidden="true"><i class="bi bi-shield-fill"></i><i class="bi bi-lightning-charge-fill service-icon-accent"></i></span>
             <h3>Electric fencing</h3><p>Perimeter protection with energizers and alarm integration.</p>
-            <button class="text-link" type="button" data-service="electric_fence">Secure your perimeter <span aria-hidden="true">→</span></button>
+            <ul class="service-features">
+              <li><i class="bi bi-check2" aria-hidden="true"></i>Wall-top &amp; perimeter energizers</li>
+              <li><i class="bi bi-check2" aria-hidden="true"></i>Siren &amp; strobe alarm integration</li>
+              <li><i class="bi bi-check2" aria-hidden="true"></i>Backup battery &amp; fault repairs</li>
+            </ul>
+            <button class="text-link" type="button" data-service-options="electric_fence">Secure your perimeter <span aria-hidden="true">→</span></button>
           </article>
           <article class="service-card">
-            <span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 10.5a12 12 0 0 1 16 0M7 13.5a7.5 7.5 0 0 1 10 0M10 16.5a3 3 0 0 1 4 0M12 19h.01M5 6l-2-2m16 2 2-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+            <span class="service-icon" aria-hidden="true"><i class="bi bi-tv-fill"></i></span>
             <h3>DStv installations</h3><p>Dish mounting, decoder setup, signal alignment, and ExtraView.</p>
-            <button class="text-link" type="button" data-service="dstv">Book an installation <span aria-hidden="true">→</span></button>
+            <ul class="service-features">
+              <li><i class="bi bi-check2" aria-hidden="true"></i>Dish mounting &amp; LNB alignment</li>
+              <li><i class="bi bi-check2" aria-hidden="true"></i>Explora &amp; ExtraView cabling</li>
+              <li><i class="bi bi-check2" aria-hidden="true"></i>Multi-room &amp; commercial setups</li>
+            </ul>
+            <button class="text-link" type="button" data-service-options="dstv">Book an installation <span aria-hidden="true">→</span></button>
           </article>
         </div>
       </div>
@@ -524,6 +584,12 @@
             <p>Choose a monthly package to get started. We’ll confirm availability at your location.</p>
           </div>
           <button class="button button-quiet" type="button" data-service="internet">Ask about coverage <span aria-hidden="true">↗</span></button>
+        </div>
+        <div class="plan-filters" role="group" aria-label="Filter internet plans">
+          <button class="plan-filter" type="button" data-plan-filter="all" aria-pressed="true">All Plans</button>
+          <button class="plan-filter" type="button" data-plan-filter="light" aria-pressed="false">Light &amp; Home</button>
+          <button class="plan-filter" type="button" data-plan-filter="family" aria-pressed="false">Streaming &amp; Family</button>
+          <button class="plan-filter" type="button" data-plan-filter="business" aria-pressed="false">Heavy &amp; Business</button>
         </div>
         <div class="package-grid" id="package-grid" aria-live="polite">
           <div class="loading-card" aria-hidden="true"></div><div class="loading-card" aria-hidden="true"></div>
@@ -644,6 +710,9 @@
 
   <dialog id="service-dialog" aria-labelledby="service-dialog-title">
     <div class="dialog-inner">
+      <div class="toast dialog-toast" id="service-toast" role="status" aria-live="polite">
+        <i class="bi bi-check-circle-fill" aria-hidden="true"></i><span id="service-toast-message"></span>
+      </div>
       <div class="dialog-head">
         <div><h2 id="service-dialog-title">How can we help?</h2><p>Share a few details and our team will get back to you.</p></div>
         <button class="close-button" type="button" data-close-dialog aria-label="Close dialog">×</button>
@@ -671,6 +740,18 @@
         <button class="button dialog-submit" type="submit">Send request <span aria-hidden="true">→</span></button>
         <p class="form-status" id="service-status" role="status" aria-live="polite"></p>
       </form>
+    </div>
+  </dialog>
+
+  <dialog id="service-options-dialog" aria-labelledby="service-options-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <div><h2 id="service-options-title">Installation options</h2><p id="service-options-description">Choose a setup to request a site survey or quote.</p></div>
+        <button class="close-button" type="button" data-close-dialog aria-label="Close dialog">×</button>
+      </div>
+      <div class="service-options-list" id="service-options-list" aria-live="polite">
+        <div class="service-options-status">Loading installation options…</div>
+      </div>
     </div>
   </dialog>
 
@@ -704,17 +785,20 @@
   <a class="whatsapp-float" href="https://wa.me/254725012894" data-company-whatsapp target="_blank" rel="noopener noreferrer" aria-label="Chat with Coregrazer on WhatsApp">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11.6a8 8 0 0 1-11.8 7L4 20l1.4-4.1A8 8 0 1 1 20 11.6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 8.5c.3-.6.7-.5 1-.5l.8 1.8-.8.9c.5 1 1.4 1.8 2.4 2.3l.8-.9 1.8.8c.1.8-.2 1.3-.8 1.6-2.2.9-6-2.7-5.2-5.9Z" fill="currentColor"/></svg>
   </a>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <i class="bi bi-check-circle-fill" aria-hidden="true"></i><span id="toast-message"></span>
+  </div>
 
   <script>
     (function () {
       "use strict";
 
-      const state = { plans: [], products: [], siteSettings: {}, cart: new Map(), neighborhoodRequest: null, neighborhoodTimer: null, activeSuggestionIndex: -1 };
+      const state = { plans: [], products: [], siteSettings: {}, cart: new Map(), neighborhoodRequest: null, neighborhoodTimer: null, activeSuggestionIndex: -1, activePlanFilter: "all", activeServiceOptions: [] };
       const packageGrid = document.getElementById("package-grid");
       const productGrid = document.getElementById("product-grid");
       const categoryFilter = document.getElementById("category-filter");
       const serviceDialog = document.getElementById("service-dialog");
+      const serviceOptionsDialog = document.getElementById("service-options-dialog");
       const cartDialog = document.getElementById("cart-dialog");
       const serviceForm = document.getElementById("service-form");
       const orderForm = document.getElementById("order-form");
@@ -732,10 +816,12 @@
 
       function iconForCategory(category) {
         const label = String(category || "").toLowerCase();
-        if (label.includes("router")) return '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M10 34h44v18H10zM17 34V23m30 11V23M20 17a17 17 0 0 1 24 0M25 22a10 10 0 0 1 14 0M30 27a3 3 0 0 1 4 0" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="44" r="2" fill="currentColor"/><circle cx="29" cy="44" r="2" fill="currentColor"/></svg>';
-        if (label.includes("switch")) return '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="7" y="19" width="50" height="27" rx="5" stroke="currentColor" stroke-width="3"/><path d="M14 30h5m5 0h5m5 0h5m5 0h5m-30 8h5m5 0h5m5 0h5m5 0h5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
-        if (label.includes("cable")) return '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M11 45c0-12 8-20 20-20h7a9 9 0 0 1 0 18h-7a8 8 0 0 1-8-8v-5m23 9 7 7m-7-7 7-7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M47 48h9v8h-9z" stroke="currentColor" stroke-width="2.5"/></svg>';
-        return '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 8v15m0 18v15m-9-24H8m48 0H41M15 15l11 11m12 12 11 11m0-34L38 26M26 38 15 49" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="32" r="10" stroke="currentColor" stroke-width="3"/></svg>';
+        if (label.includes("router")) return '<i class="bi bi-router-fill" aria-hidden="true"></i>';
+        if (label.includes("switch")) return '<i class="bi bi-hdd-network" aria-hidden="true"></i>';
+        if (label.includes("cable")) return '<i class="bi bi-ethernet" aria-hidden="true"></i>';
+        if (label.includes("tool")) return '<i class="bi bi-tools" aria-hidden="true"></i>';
+        if (label.includes("fiber")) return '<i class="bi bi-bezier2" aria-hidden="true"></i>';
+        return '<i class="bi bi-box-seam" aria-hidden="true"></i>';
       }
 
       async function requestJson(url, options) {
@@ -755,16 +841,28 @@
           packageGrid.innerHTML = '<div class="inline-error">Internet packages are not available right now. Please contact our team for current options.</div>';
           return;
         }
-        packageGrid.innerHTML = state.plans.map(function (item) {
+        const plans = state.plans.filter(function (item) {
+          const speed = Number(item.speed_mbps);
+          if (state.activePlanFilter === "light") return speed <= 5;
+          if (state.activePlanFilter === "family") return speed > 5 && speed <= 15;
+          if (state.activePlanFilter === "business") return speed > 15;
+          return true;
+        });
+        if (!plans.length) {
+          packageGrid.innerHTML = '<div class="inline-error">No plans match this filter. Try All Plans to view every available package.</div>';
+          return;
+        }
+        packageGrid.innerHTML = plans.map(function (item) {
           const price = formatKes(item.price_kes);
           const isPopular = Number(item.is_popular) === 1;
           return '<article class="package-card' + (isPopular ? " featured" : "") + '">' +
             (isPopular ? '<span class="package-tag">Most Popular</span>' : "") +
+            '<span class="plan-card-icon" aria-hidden="true"><i class="bi bi-speedometer2"></i></span>' +
             "<h3>" + escapeHtml(item.name) + "</h3>" +
             '<span class="plan-speed">Unlimited fiber</span>' +
             '<div class="plan-price">' + escapeHtml(price) + '<span> / month</span></div>' +
             "<p>" + escapeHtml(item.description || "A reliable fiber package for your home or business.") + "</p>" +
-            '<button class="button ' + (isPopular ? "" : "button-quiet") + '" type="button" data-plan="' + escapeHtml(item.id) + '">Get Connected <span aria-hidden="true">→</span></button>' +
+            '<button class="button" type="button" data-plan="' + escapeHtml(item.id) + '">Get this plan <span aria-hidden="true">→</span></button>' +
             "</article>";
         }).join("");
       }
@@ -828,12 +926,12 @@
         }
         productGrid.innerHTML = products.map(function (product) {
           return '<article class="product-card">' +
-            '<div class="product-art">' + iconForCategory(product.category) + "</div>" +
+            '            <div class="product-art">' + iconForCategory(product.category) + "</div>" +
             '<div class="product-copy"><span class="product-category">' + escapeHtml(product.category) + "</span>" +
             "<h3>" + escapeHtml(product.name) + "</h3>" +
             "<p>" + escapeHtml(product.description || "Contact our team for more information.") + "</p>" +
             '<div class="product-buy"><span class="product-price">' + escapeHtml(formatKes(product.price_kes)) + '</span>' +
-            '            <button class="button button-quiet" type="button" data-add-product="' + escapeHtml(product.id) + '">Add to cart</button></div></div></article>';
+            '<button class="button button-quiet" type="button" data-add-product="' + escapeHtml(product.id) + '">Add to cart</button></div></div></article>';
         }).join("");
       }
 
@@ -864,15 +962,60 @@
         document.getElementById("submit-order").style.opacity = "1";
       }
 
-      function openServiceDialog(serviceType, packageId) {
+      function openServiceDialog(serviceType, packageId, initialMessage) {
         document.getElementById("service-type").value = serviceType || "general";
         document.getElementById("selected-plan").value = packageId || "";
+        const selectedPlan = state.plans.find(function (plan) {
+          return String(plan.id) === String(packageId);
+        });
+        if (selectedPlan) {
+          const description = String(selectedPlan.description || "").trim();
+          const price = formatKes(selectedPlan.price_kes);
+          document.getElementById("service-message").value =
+            "Interested in the " + selectedPlan.name + " Fiber Plan (" + price + "/month)." +
+            (description ? " " + description : "");
+        } else {
+          document.getElementById("service-message").value = initialMessage || "";
+        }
         document.getElementById("service-status").textContent = "";
         document.getElementById("service-status").className = "form-status";
         updateServiceFields();
         if (!serviceDialog.open) serviceDialog.showModal();
         document.body.classList.add("dialog-open");
         document.getElementById("service-name").focus();
+      }
+
+      async function openServiceOptions(serviceType) {
+        const serviceNames = {
+          cctv: "CCTV installation options",
+          electric_fence: "Electric fencing options",
+          dstv: "DStv installation options"
+        };
+        const list = document.getElementById("service-options-list");
+        const heading = document.getElementById("service-options-title");
+        heading.textContent = serviceNames[serviceType] || "Installation options";
+        list.innerHTML = '<div class="service-options-status">Loading installation options…</div>';
+        state.activeServiceOptions = [];
+        if (!serviceOptionsDialog.open) serviceOptionsDialog.showModal();
+        document.body.classList.add("dialog-open");
+
+        try {
+          const response = await requestJson(
+            "api/service_packages.php?service_type=" + encodeURIComponent(serviceType),
+            { headers: { "Accept": "application/json" } }
+          );
+          state.activeServiceOptions = Array.isArray(response.packages) ? response.packages : [];
+          if (!state.activeServiceOptions.length) {
+            list.innerHTML = '<div class="service-options-status">There are no options listed right now. Request a quote and our team will help scope your installation.</div>';
+            return;
+          }
+          list.innerHTML = state.activeServiceOptions.map(function (option, index) {
+            return '<article class="service-option"><div><h3>' + escapeHtml(option.name) + '</h3><p>' + escapeHtml(option.description) + '</p></div>' +
+              '<button class="button" type="button" data-service-option="' + index + '">Request Site Survey / Quote <span aria-hidden="true">→</span></button></article>';
+          }).join("");
+        } catch (error) {
+          list.innerHTML = '<div class="service-options-status error">' + escapeHtml(error.message) + '</div>';
+        }
       }
 
       function openCartDialog() {
@@ -885,8 +1028,10 @@
       }
 
       function showToast(message) {
-        const toast = document.getElementById("toast");
-        toast.textContent = message;
+        const toast = serviceDialog.open
+          ? document.getElementById("service-toast")
+          : document.getElementById("toast");
+        document.getElementById(toast.id + "-message").textContent = message;
         toast.classList.add("show");
         window.clearTimeout(toastTimer);
         toastTimer = window.setTimeout(function () { toast.classList.remove("show"); }, 2600);
@@ -911,6 +1056,31 @@
       }
 
       document.addEventListener("click", function (event) {
+        const serviceOptionsButton = event.target.closest("[data-service-options]");
+        if (serviceOptionsButton) {
+          openServiceOptions(serviceOptionsButton.dataset.serviceOptions);
+          return;
+        }
+        const serviceOptionButton = event.target.closest("[data-service-option]");
+        if (serviceOptionButton) {
+          const selectedOption = state.activeServiceOptions[Number(serviceOptionButton.dataset.serviceOption)];
+          if (!selectedOption) return;
+          const serviceType = selectedOption.service_type;
+          const message = "Interested in the " + selectedOption.name + ". " + selectedOption.description;
+          serviceOptionsDialog.close();
+          openServiceDialog(serviceType, "", message);
+          showToast("Option selected. Complete the form to request your site survey or quote.");
+          return;
+        }
+        const filterButton = event.target.closest("[data-plan-filter]");
+        if (filterButton) {
+          state.activePlanFilter = filterButton.dataset.planFilter;
+          document.querySelectorAll("[data-plan-filter]").forEach(function (button) {
+            button.setAttribute("aria-pressed", String(button === filterButton));
+          });
+          renderPackages();
+          return;
+        }
         const serviceButton = event.target.closest("[data-service]");
         if (serviceButton) {
           openServiceDialog(serviceButton.dataset.service);
@@ -919,6 +1089,10 @@
         const planButton = event.target.closest("[data-plan]");
         if (planButton) {
           openServiceDialog("internet", planButton.dataset.plan);
+          const plan = state.plans.find(function (item) {
+            return String(item.id) === planButton.dataset.plan;
+          });
+          if (plan) showToast(plan.name + " plan added to your request.");
           return;
         }
         const productButton = event.target.closest("[data-add-product]");
@@ -959,9 +1133,24 @@
           return;
         }
         if (event.target.closest("[data-close-dialog]")) {
+          if (serviceOptionsDialog.open) serviceOptionsDialog.close();
           if (serviceDialog.open) serviceDialog.close();
           if (cartDialog.open) cartDialog.close();
         }
+      });
+
+      document.getElementById("explore-plans").addEventListener("click", function (event) {
+        event.preventDefault();
+        const section = document.getElementById("internet");
+        section.scrollIntoView({
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+          block: "start"
+        });
+        packageGrid.classList.remove("spotlight");
+        void packageGrid.offsetWidth;
+        packageGrid.classList.add("spotlight");
+        window.setTimeout(function () { packageGrid.classList.remove("spotlight"); }, 1200);
+        history.replaceState(null, "", "#internet");
       });
 
       document.querySelectorAll("dialog").forEach(function (dialog) {
