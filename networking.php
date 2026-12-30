@@ -152,6 +152,13 @@
     .plan-filter { min-height: 44px; border: 1px solid var(--line); border-radius: 999px; padding: 0 15px; background: #fff; color: #46536c; font-size: .77rem; font-weight: 750; transition: border-color .2s, color .2s, background .2s, box-shadow .2s; }
     .plan-filter:hover { border-color: #b6c7f7; color: var(--blue); }
     .plan-filter[aria-pressed="true"] { border-color: var(--blue); background: #eef2ff; color: var(--blue); box-shadow: inset 0 0 0 1px rgba(37,99,235,.08); }
+    .installation-fees { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 20px; border: 1px solid #dfe8cb; border-radius: 18px; padding: 18px; background: #f7fbef; }
+    .installation-fees-heading { grid-column: 1 / -1; display: flex; align-items: center; gap: 9px; margin: 0; color: #34451e; font-size: .91rem; }
+    .installation-fees-heading .bi { color: #5a820e; font-size: 1.05rem; }
+    .installation-fee-option { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border: 1px solid rgba(98,126,49,.16); border-radius: 13px; padding: 13px 14px; background: rgba(255,255,255,.82); }
+    .installation-fee-option strong { display: block; color: #354326; font-size: .79rem; }
+    .installation-fee-option span { display: block; margin-top: 3px; color: #68745a; font-size: .72rem; }
+    .installation-fee-price { flex: 0 0 auto; color: #2f5010 !important; font-size: .95rem !important; font-weight: 850; white-space: nowrap; }
     .package-grid.spotlight { animation: plans-spotlight 1.15s ease-out; }
     @keyframes plans-spotlight { 0%, 100% { box-shadow: 0 0 0 0 rgba(37,99,235,0); } 28% { box-shadow: 0 0 0 9px rgba(37,99,235,.10); } 65% { box-shadow: 0 0 0 3px rgba(37,99,235,.045); } }
     .package-grid.spotlight .package-card { animation: card-spotlight 1.15s ease-out; }
@@ -276,6 +283,10 @@
     .payment-note strong { display: block; color: #27351b; font-size: .84rem; }
     .payment-note p { margin: 4px 0 0; color: #61704f; line-height: 1.5; }
     .payment-note .field { margin-top: 12px; }
+    .installation-choice { display: grid; gap: 9px; border: 1px solid #dfe3ed; border-radius: 13px; padding: 13px 14px; background: #fff; }
+    .installation-choice legend { padding: 0 5px; color: #39445f; font-size: .74rem; font-weight: 750; }
+    .installation-choice label { display: flex; align-items: flex-start; gap: 9px; color: #46536c; font-size: .8rem; line-height: 1.45; cursor: pointer; }
+    .installation-choice input { width: 17px; height: 17px; flex: 0 0 auto; margin: 1px 0 0; accent-color: var(--blue); }
     .dialog-submit { width: 100%; margin-top: 16px; }
     #service-options-dialog { width: min(700px, calc(100% - 28px)); }
     .service-options-intro { margin: -8px 0 18px; color: var(--muted); font-size: .86rem; }
@@ -367,6 +378,8 @@
       .service-grid, .package-grid, .product-grid { gap: 11px; }
       .service-card { min-height: 225px; padding: 17px; }
       .section-top { align-items: flex-start; flex-direction: column; }
+      .installation-fees { grid-template-columns: 1fr; gap: 9px; padding: 14px; }
+      .installation-fees-heading { grid-column: auto; }
       .coverage-panel { grid-template-columns: 1fr; padding: 26px 23px; }
       .coverage-action .button { width: 100%; }
       .shop-tools { width: 100%; }
@@ -595,6 +608,17 @@
           <div class="loading-card" aria-hidden="true"></div><div class="loading-card" aria-hidden="true"></div>
           <div class="loading-card" aria-hidden="true"></div><div class="loading-card" aria-hidden="true"></div>
         </div>
+        <aside class="installation-fees" aria-labelledby="installation-fees-heading">
+          <h3 class="installation-fees-heading" id="installation-fees-heading"><i class="bi bi-info-circle" aria-hidden="true"></i>One-time installation fees (plus monthly subscription)</h3>
+          <div class="installation-fee-option">
+            <div><strong>Standard Installation</strong><span>Includes router &amp; setup</span></div>
+            <span class="installation-fee-price" id="standard-installation-fee">KES 1,500</span>
+          </div>
+          <div class="installation-fee-option">
+            <div><strong>Bring Your Own Compatible Router</strong><span>BYOR installation &amp; setup</span></div>
+            <span class="installation-fee-price" id="byor-installation-fee">KES 500</span>
+          </div>
+        </aside>
       </div>
     </section>
 
@@ -729,6 +753,11 @@
             <div class="area-suggestions" id="area-suggestions" role="listbox" aria-label="Neighborhood suggestions" hidden></div>
           </div>
           <div class="field full"><label for="service-type">What are you interested in? *</label><select id="service-type" name="service_type" required><option value="internet">Fiber internet / coverage</option><option value="cctv">CCTV installation</option><option value="electric_fence">Electric fencing</option><option value="dstv">DStv installation</option><option value="general">Something else</option></select></div>
+          <fieldset class="installation-choice field full" id="installation-choice" hidden>
+            <legend>Fiber internet installation option</legend>
+            <label><input type="radio" name="installation_option" value="standard" checked> <span>Need a router + full installation (<span id="standard-installation-choice-fee">KES 1,500</span> one-time fee)</span></label>
+            <label><input type="radio" name="installation_option" value="own_router"> <span>I have my own compatible router (<span id="byor-installation-choice-fee">KES 500</span> one-time installation fee)</span></label>
+          </fieldset>
           <div class="payment-note full" id="plan-payment-instructions" hidden>
             <strong>M-PESA Send Money to <span data-mpesa-number>0725012894</span></strong>
             <p>If you have already paid for your internet plan, enter the transaction code below. Otherwise, our team will guide you through subscription.</p>
@@ -812,6 +841,51 @@
 
       function formatKes(value) {
         return "KES " + new Intl.NumberFormat("en-KE", { maximumFractionDigits: 0 }).format(Number(value) || 0);
+      }
+
+      function installationFee(option) {
+        const key = option === "own_router" ? "byor_installation_fee_kes" : "standard_installation_fee_kes";
+        const fallback = option === "own_router" ? 500 : 1500;
+        const fee = Number(state.siteSettings[key]);
+        return Number.isFinite(fee) && fee >= 0 ? fee : fallback;
+      }
+
+      function updateInstallationFeeDisplay() {
+        const standardFee = installationFee("standard");
+        const byorFee = installationFee("own_router");
+        document.getElementById("standard-installation-fee").textContent = formatKes(standardFee);
+        document.getElementById("byor-installation-fee").textContent = formatKes(byorFee);
+        document.getElementById("standard-installation-choice-fee").textContent = formatKes(standardFee);
+        document.getElementById("byor-installation-choice-fee").textContent = formatKes(byorFee);
+      }
+
+      function updateFiberInstallationMessage() {
+        const serviceType = document.getElementById("service-type").value;
+        const messageField = document.getElementById("service-message");
+        const previousLines = messageField.value.split(/\r?\n/).filter(function (line) {
+          return !/^(Installation option:|First month total:)/i.test(line.trim());
+        });
+        if (serviceType !== "internet") {
+          messageField.value = previousLines.join("\n").trim();
+          return;
+        }
+
+        const option = serviceForm.querySelector('input[name="installation_option"]:checked').value;
+        const fee = installationFee(option);
+        const optionLabel = option === "own_router"
+          ? "Bring Your Own Compatible Router (BYOR)"
+          : "Standard Installation (includes router & setup)";
+        const selectedPlanId = document.getElementById("selected-plan").value;
+        const selectedPlan = state.plans.find(function (plan) {
+          return String(plan.id) === String(selectedPlanId);
+        });
+        const details = previousLines.join("\n").trim();
+        const breakdown = "Installation option: " + optionLabel + " — one-time fee " + formatKes(fee) + ".";
+        const total = selectedPlan
+          ? "First month total: " + formatKes(Number(selectedPlan.price_kes) + fee) +
+            " (" + formatKes(selectedPlan.price_kes) + " monthly package + " + formatKes(fee) + " one-time installation)."
+          : "";
+        messageField.value = [details, breakdown, total].filter(Boolean).join("\n");
       }
 
       function iconForCategory(category) {
@@ -912,6 +986,7 @@
         document.querySelectorAll("[data-support-email]").forEach(function (element) {
           element.textContent = supportEmail;
         });
+        updateInstallationFeeDisplay();
         renderCoverageAreas(state.siteSettings.coverage_areas);
       }
 
@@ -1182,10 +1257,12 @@
 
         const showPaymentInstructions = isInternet
           && document.getElementById("selected-plan").value !== "";
+        document.getElementById("installation-choice").hidden = !isInternet;
         const instructions = document.getElementById("plan-payment-instructions");
         const referenceInput = document.getElementById("service-mpesa-reference");
         instructions.hidden = !showPaymentInstructions;
         referenceInput.disabled = !showPaymentInstructions;
+        updateFiberInstallationMessage();
       }
 
       function closeNeighborhoodSuggestions() {
@@ -1264,6 +1341,9 @@
       }
 
       document.getElementById("service-type").addEventListener("change", updateServiceFields);
+      serviceForm.querySelectorAll('input[name="installation_option"]').forEach(function (input) {
+        input.addEventListener("change", updateServiceFields);
+      });
       document.getElementById("service-coverage-area").addEventListener("change", function () {
         window.clearTimeout(state.neighborhoodTimer);
         document.getElementById("other-area").value = "";

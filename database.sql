@@ -187,6 +187,8 @@ VALUES
     ('whatsapp_url', 'https://wa.me/254725012894'),
     ('mpesa_send_money_number', '0725012894'),
     ('support_email', 'support@coregrazer.co.ke'),
+    ('standard_installation_fee_kes', '1500'),
+    ('byor_installation_fee_kes', '500'),
     ('coverage_areas', '["Ongata Rongai","Bungoma","Wangige (near Kwa Bishop stage)"]')
 ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value);
 

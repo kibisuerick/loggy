@@ -19,6 +19,14 @@ $email = api_text($body, 'email', 190);
 $coverageArea = api_text($body, 'coverage_area', 190, true);
 $area = api_text($body, 'area', 190, true);
 $message = api_text($body, 'message', 4000);
+$installationOption = null;
+if ($serviceType === 'internet') {
+    $installationOption = $body['installation_option'] ?? 'standard';
+    if (!is_string($installationOption)
+        || !in_array($installationOption, ['standard', 'own_router'], true)) {
+        api_respond(['error' => 'Choose a valid fiber installation option.'], 422);
+    }
+}
 
 if ($email !== null && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
     api_respond(['error' => 'Enter a valid email address.'], 422);
@@ -36,6 +44,7 @@ if (!is_array($coverageSettings)
 }
 
 $planId = $body['internet_plan_id'] ?? null;
+$planPrice = null;
 if ($planId !== null && (!filter_var($planId, FILTER_VALIDATE_INT) || (int) $planId < 1)) {
     api_respond(['error' => 'Choose a valid internet plan.'], 422);
 }
@@ -46,12 +55,56 @@ if ($planId !== null && $serviceType !== 'internet') {
 
 if ($planId !== null) {
     $planStatement = $pdo->prepare(
-        'SELECT id FROM internet_plans WHERE id = :id AND is_active = 1'
+        'SELECT id, price_kes FROM internet_plans WHERE id = :id AND is_active = 1'
     );
     $planStatement->execute(['id' => (int) $planId]);
 
-    if ($planStatement->fetchColumn() === false) {
+    $selectedPlan = $planStatement->fetch();
+    if ($selectedPlan === false) {
         api_respond(['error' => 'That internet plan is no longer available.'], 422);
+    }
+    $planPrice = (float) $selectedPlan['price_kes'];
+}
+
+if ($serviceType === 'internet') {
+    $feeSettingKey = $installationOption === 'own_router'
+        ? 'byor_installation_fee_kes'
+        : 'standard_installation_fee_kes';
+    $feeStatement = $pdo->prepare(
+        'SELECT setting_value FROM site_settings WHERE setting_key = :setting_key'
+    );
+    $feeStatement->execute(['setting_key' => $feeSettingKey]);
+    $installationFeeValue = $feeStatement->fetchColumn();
+    if ($installationFeeValue === false || !preg_match('/^\d+$/D', (string) $installationFeeValue)) {
+        throw new RuntimeException('The configured fiber installation fee is missing or invalid.');
+    }
+
+    $installationFee = (int) $installationFeeValue;
+    $optionLabel = $installationOption === 'own_router'
+        ? 'Bring Your Own Compatible Router (BYOR)'
+        : 'Standard Installation (includes router & setup)';
+    $message = preg_replace(
+        '/^(Installation option:|First month total:).*$(\R?)/mi',
+        '',
+        $message ?? ''
+    );
+    $message = trim((string) $message);
+    $breakdown = sprintf(
+        'Installation option: %s — one-time fee KES %s.',
+        $optionLabel,
+        number_format($installationFee)
+    );
+    if ($planPrice !== null) {
+        $breakdown .= sprintf(
+            "\nFirst month total: KES %s (KES %s monthly package + KES %s one-time installation).",
+            number_format((int) round($planPrice + $installationFee)),
+            number_format((int) round($planPrice)),
+            number_format($installationFee)
+        );
+    }
+    $message = trim($message === '' ? $breakdown : $message . "\n" . $breakdown);
+    if (mb_strlen($message) > 4000) {
+        api_respond(['error' => 'A little more detail must be 4000 characters or fewer.'], 422);
     }
 }
 

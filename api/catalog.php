@@ -5,6 +5,19 @@ declare(strict_types=1);
 require __DIR__ . '/bootstrap.php';
 api_require_method('GET');
 
+$feeSettings = $pdo->prepare(
+    'INSERT IGNORE INTO site_settings (setting_key, setting_value)
+     VALUES (:setting_key, :setting_value)'
+);
+$feeSettings->execute([
+    'setting_key' => 'standard_installation_fee_kes',
+    'setting_value' => '1500',
+]);
+$feeSettings->execute([
+    'setting_key' => 'byor_installation_fee_kes',
+    'setting_value' => '500',
+]);
+
 $plans = $pdo->query(
     'SELECT id, name, slug, speed_mbps, price_kes, description, is_popular
      FROM internet_plans
