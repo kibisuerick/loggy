@@ -269,3 +269,20 @@ ON DUPLICATE KEY UPDATE
     stock_quantity = VALUES(stock_quantity),
     is_featured = VALUES(is_featured),
     is_active = 1;
+
+INSERT IGNORE INTO products
+    (name, slug, sku, category, description, price_kes, stock_quantity, is_featured)
+VALUES
+    ('Outdoor Drop Fiber Cable – 1km (1-Core, G.657A1)', 'outdoor-drop-fiber-1km-1core-g657a1', 'CG-FIB-OD-1C-1K', 'Fiber Cables', '1,000m UV-resistant outdoor FTTH drop cable drum; 1-core G.657A1 bend-insensitive fiber with steel messenger / FRP reinforcement.', 16500.00, 20, 0),
+    ('Outdoor Drop Fiber Cable – 2km (1-Core, G.657A1)', 'outdoor-drop-fiber-2km-1core-g657a1', 'CG-FIB-OD-1C-2K', 'Fiber Cables', '2,000m heavy-duty aerial / duct FTTH drop cable drum; 1-core G.657A1 fiber with outdoor reinforcement.', 31000.00, 12, 0),
+    ('Outdoor Drop Fiber Cable – 1km (2-Core, G.657A1)', 'outdoor-drop-fiber-1km-2core-g657a1', 'CG-FIB-OD-2C-1K', 'Fiber Cables', '1,000m outdoor reinforced FTTH drop cable drum; 2-core G.657A1 for primary and backup line routing.', 26000.00, 14, 0),
+    ('Outdoor Drop Fiber Cable – 2km (2-Core, G.657A1)', 'outdoor-drop-fiber-2km-2core-g657a1', 'CG-FIB-OD-2C-2K', 'Fiber Cables', '2,000m heavy-duty outdoor FTTH drop cable drum; 2-core G.657A1 for primary and backup line routing.', 49000.00, 8, 0),
+    ('Indoor FTTH Fiber Cable – 1km (1-Core, LSZH)', 'indoor-ftth-fiber-1km-1core-lszh', 'CG-FIB-IN-1C-1K', 'Fiber Cables', '1,000m white LSZH low-smoke indoor fiber cable drum; 1-core for neat interior FTTH routing.', 7500.00, 20, 0),
+    ('Indoor FTTH Fiber Cable – 1km (2-Core, LSZH)', 'indoor-ftth-fiber-1km-2core-lszh', 'CG-FIB-IN-2C-1K', 'Fiber Cables', '1,000m white LSZH low-smoke indoor fiber cable drum; 2-core for interior routing and spare fiber.', 11500.00, 18, 0),
+    ('Gigabit Fiber Media Converter Pair (Single-Mode, SC/UPC)', 'gigabit-sm-sc-upc-media-converter-pair', 'CG-NET-MC-GE-SM', 'OLT & Media Converters', 'A/B transceiver pair; 10/100/1000Mbps RJ45 to single-mode SC/UPC fiber, up to 20km, includes power adapters.', 6500.00, 16, 0),
+    ('GPON / EPON OLT – 4-Port Chassis', 'gpon-epon-olt-4-port', 'CG-NET-OLT-4P', 'OLT & Media Converters', 'Rack-mountable 4-PON-port ISP Optical Line Terminal with SFP uplinks for FTTH distribution; confirm optics and compatibility before purchase.', 48000.00, 5, 0),
+    ('GPON / EPON OLT – 8-Port Chassis', 'gpon-epon-olt-8-port', 'CG-NET-OLT-8P', 'OLT & Media Converters', 'Rack-mountable 8-PON-port ISP Optical Line Terminal with SFP uplinks for FTTH distribution; confirm optics and compatibility before purchase.', 86000.00, 3, 0),
+    ('SC/UPC Fast Field Connectors (10-Pack)', 'sc-upc-fast-field-connectors-10-pack', 'CG-FIB-ACC-SCUPC-10', 'Fiber Accessories', 'Pack of 10 SC/UPC fast field-installable connectors for compatible single-mode FTTH drop cable.', 3500.00, 30, 0),
+    ('Single-Mode Optical Patch Cord (SC/UPC, 3m)', 'single-mode-optical-patch-cord-sc-upc-3m', 'CG-FIB-PC-SCUPC-3M', 'Fiber Accessories', '3m single-mode OS2 patch cord with SC/UPC connectors for compatible optical equipment.', 650.00, 40, 0),
+    ('PLC Fiber Splitter (1x8, SC/UPC)', 'plc-fiber-splitter-1x8-sc-upc', 'CG-FIB-SPL-1X8', 'Fiber Accessories', '1x8 single-mode PLC splitter with SC/UPC connectors for passive FTTH distribution.', 900.00, 25, 0),
+    ('PLC Fiber Splitter (1x16, SC/UPC)', 'plc-fiber-splitter-1x16-sc-upc', 'CG-FIB-SPL-1X16', 'Fiber Accessories', '1x16 single-mode PLC splitter with SC/UPC connectors for passive FTTH distribution.', 1500.00, 20, 0);

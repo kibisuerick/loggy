@@ -191,7 +191,10 @@
 
     .shop { background: var(--paper); }
     .shop-tools { display: flex; align-items: center; gap: 10px; }
-    .shop-tools select { min-height: 44px; border: 1px solid var(--line); border-radius: 999px; padding: 0 34px 0 15px; background: white; color: var(--ink); }
+    .shop-filters { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 25px; }
+    .shop-filter { min-height: 44px; border: 1px solid var(--line); border-radius: 999px; padding: 0 15px; background: #fff; color: #46536c; font-size: .77rem; font-weight: 750; transition: border-color .2s, color .2s, background .2s, box-shadow .2s; }
+    .shop-filter:hover { border-color: #b6c7f7; color: var(--blue); }
+    .shop-filter[aria-pressed="true"] { border-color: var(--blue); background: #eef2ff; color: var(--blue); box-shadow: inset 0 0 0 1px rgba(37,99,235,.08); }
     .product-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 36px; }
     .product-card { overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: white; box-shadow: 0 5px 18px rgba(27,40,76,.025); transition: transform .2s, border-color .2s, box-shadow .2s; }
     .product-card:hover { transform: translateY(-3px); border-color: #c6d3f5; box-shadow: 0 16px 38px rgba(27,40,76,.09); }
@@ -202,9 +205,10 @@
     .product-category { color: var(--blue); font-size: .67rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
     .product-copy h3 { min-height: 44px; margin: 7px 0 4px; font-size: .96rem; line-height: 1.35; }
     .product-copy p { min-height: 38px; margin: 0 0 14px; color: var(--muted); font-size: .76rem; }
-    .product-buy { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .product-buy { display: grid; gap: 12px; }
     .product-price { font-size: 1.02rem; font-weight: 850; letter-spacing: -.03em; }
-    .product-buy .button { min-height: 44px; padding-inline: 13px; font-size: .76rem; }
+    .product-actions { display: grid; gap: 8px; }
+    .product-actions .button { width: 100%; min-height: 44px; padding-inline: 11px; font-size: .75rem; }
     .shop-note { margin: 22px 0 0; color: var(--muted); font-size: .78rem; }
 
     .difference { background: white; }
@@ -382,13 +386,11 @@
       .installation-fees-heading { grid-column: auto; }
       .coverage-panel { grid-template-columns: 1fr; padding: 26px 23px; }
       .coverage-action .button { width: 100%; }
-      .shop-tools { width: 100%; }
-      .shop-tools select { flex: 1; }
+      .shop-filters { gap: 7px; }
+      .shop-filter { padding-inline: 12px; font-size: .72rem; }
       .product-art { height: 135px; }
       .product-copy { padding: 13px; }
       .product-copy h3 { font-size: .85rem; }
-      .product-buy { align-items: flex-start; flex-direction: column; }
-      .product-buy .button { width: 100%; }
       .package-card .button { min-height: 48px; }
       .difference-grid, .faq-grid { grid-template-columns: 1fr; gap: 35px; }
       .difference-visual { min-height: 290px; }
@@ -647,10 +649,14 @@
             <p>Browse everyday networking essentials, add what you need to your cart, and choose how to pay.</p>
           </div>
           <div class="shop-tools">
-            <label class="sr-only" for="category-filter">Filter products by category</label>
-            <select id="category-filter"><option value="">All categories</option></select>
             <button class="button button-quiet" type="button" id="shop-cart">Cart <span id="shop-cart-count">0</span></button>
           </div>
+        </div>
+        <div class="shop-filters" role="group" aria-label="Filter networking gear">
+          <button class="shop-filter" type="button" data-product-filter="all" aria-pressed="true">All Gear</button>
+          <button class="shop-filter" type="button" data-product-filter="fiber_cables" aria-pressed="false">Fiber Cables (1km / 2km)</button>
+          <button class="shop-filter" type="button" data-product-filter="core_hardware" aria-pressed="false">OLTs &amp; Media Converters</button>
+          <button class="shop-filter" type="button" data-product-filter="accessories" aria-pressed="false">Routers &amp; Accessories</button>
         </div>
         <div class="product-grid" id="product-grid" aria-live="polite">
           <div class="loading-card" aria-hidden="true"></div><div class="loading-card" aria-hidden="true"></div>
@@ -822,10 +828,9 @@
     (function () {
       "use strict";
 
-      const state = { plans: [], products: [], siteSettings: {}, cart: new Map(), neighborhoodRequest: null, neighborhoodTimer: null, activeSuggestionIndex: -1, activePlanFilter: "all", activeServiceOptions: [] };
+      const state = { plans: [], products: [], siteSettings: {}, cart: new Map(), neighborhoodRequest: null, neighborhoodTimer: null, activeSuggestionIndex: -1, activePlanFilter: "all", activeServiceOptions: [], activeProductFilter: "all" };
       const packageGrid = document.getElementById("package-grid");
       const productGrid = document.getElementById("product-grid");
-      const categoryFilter = document.getElementById("category-filter");
       const serviceDialog = document.getElementById("service-dialog");
       const serviceOptionsDialog = document.getElementById("service-options-dialog");
       const cartDialog = document.getElementById("cart-dialog");
@@ -892,6 +897,7 @@
         const label = String(category || "").toLowerCase();
         if (label.includes("router")) return '<i class="bi bi-router-fill" aria-hidden="true"></i>';
         if (label.includes("switch")) return '<i class="bi bi-hdd-network" aria-hidden="true"></i>';
+        if (label.includes("olt") || label.includes("media converter")) return '<i class="bi bi-hdd-network-fill" aria-hidden="true"></i>';
         if (label.includes("cable")) return '<i class="bi bi-ethernet" aria-hidden="true"></i>';
         if (label.includes("tool")) return '<i class="bi bi-tools" aria-hidden="true"></i>';
         if (label.includes("fiber")) return '<i class="bi bi-bezier2" aria-hidden="true"></i>';
@@ -991,9 +997,12 @@
       }
 
       function renderProducts() {
-        const category = categoryFilter.value;
         const products = state.products.filter(function (product) {
-          return !category || product.category === category;
+          const category = String(product.category || "").toLowerCase();
+          if (state.activeProductFilter === "fiber_cables") return category === "fiber cables";
+          if (state.activeProductFilter === "core_hardware") return category === "olt & media converters";
+          if (state.activeProductFilter === "accessories") return category !== "fiber cables" && category !== "olt & media converters";
+          return true;
         });
         if (!products.length) {
           productGrid.innerHTML = '<div class="inline-error">No products are listed in this category right now. Please check back soon.</div>';
@@ -1005,9 +1014,52 @@
             '<div class="product-copy"><span class="product-category">' + escapeHtml(product.category) + "</span>" +
             "<h3>" + escapeHtml(product.name) + "</h3>" +
             "<p>" + escapeHtml(product.description || "Contact our team for more information.") + "</p>" +
-            '<div class="product-buy"><span class="product-price">' + escapeHtml(formatKes(product.price_kes)) + '</span>' +
-            '<button class="button button-quiet" type="button" data-add-product="' + escapeHtml(product.id) + '">Add to cart</button></div></div></article>';
+            '<div class="product-buy"><span class="product-price">' + escapeHtml(formatKes(product.price_kes)) + '</span><div class="product-actions">' +
+            '<button class="button" type="button" data-add-product="' + escapeHtml(product.id) + '">Add to cart</button>' +
+            '<button class="button button-quiet" type="button" data-quote-product="' + escapeHtml(product.id) + '">Bulk / Technician Quote</button></div></div></div></article>';
         }).join("");
+      }
+
+      function saveCart() {
+        try {
+          window.localStorage.setItem("coregrazer-cart-v1", JSON.stringify(Array.from(state.cart.values())));
+        } catch (error) {
+          console.error("Could not save the cart in this browser.", error);
+          showToast("Your cart could not be saved in this browser.");
+        }
+      }
+
+      function restoreCart() {
+        let savedCart;
+        try {
+          const stored = window.localStorage.getItem("coregrazer-cart-v1");
+          if (!stored) return;
+          savedCart = JSON.parse(stored);
+        } catch (error) {
+          console.error("Could not restore the saved cart.", error);
+          showToast("Your saved cart could not be restored.");
+          return;
+        }
+        if (!Array.isArray(savedCart)) {
+          console.error("The saved cart has an invalid format.");
+          window.localStorage.removeItem("coregrazer-cart-v1");
+          return;
+        }
+        savedCart.forEach(function (savedItem) {
+          if (!savedItem || typeof savedItem !== "object") return;
+          const product = state.products.find(function (item) {
+            return String(item.id) === String(savedItem.id);
+          });
+          const quantity = Number(savedItem.quantity);
+          if (!product || !Number.isInteger(quantity) || quantity < 1) return;
+          state.cart.set(String(product.id), {
+            id: product.id,
+            name: product.name,
+            price_kes: product.price_kes,
+            quantity: Math.min(quantity, Number(product.stock_quantity), 20),
+            stock_quantity: Number(product.stock_quantity)
+          });
+        });
       }
 
       function updateCartCount() {
@@ -1119,10 +1171,8 @@
           state.products = Array.isArray(catalog.products) ? catalog.products : [];
           applySiteSettings(catalog.site_settings);
           renderPackages();
-          const categories = Array.from(new Set(state.products.map(function (product) { return product.category; }))).sort();
-          categoryFilter.innerHTML = '<option value="">All categories</option>' + categories.map(function (category) {
-            return '<option value="' + escapeHtml(category) + '">' + escapeHtml(category) + "</option>";
-          }).join("");
+          restoreCart();
+          updateCartCount();
           renderProducts();
         } catch (error) {
           packageGrid.innerHTML = '<div class="inline-error">' + escapeHtml(error.message) + "</div>";
@@ -1156,6 +1206,15 @@
           renderPackages();
           return;
         }
+        const productFilterButton = event.target.closest("[data-product-filter]");
+        if (productFilterButton) {
+          state.activeProductFilter = productFilterButton.dataset.productFilter;
+          document.querySelectorAll("[data-product-filter]").forEach(function (button) {
+            button.setAttribute("aria-pressed", String(button === productFilterButton));
+          });
+          renderProducts();
+          return;
+        }
         const serviceButton = event.target.closest("[data-service]");
         if (serviceButton) {
           openServiceDialog(serviceButton.dataset.service);
@@ -1180,8 +1239,16 @@
             return;
           }
           state.cart.set(String(product.id), { id: product.id, name: product.name, price_kes: product.price_kes, quantity: current ? current.quantity + 1 : 1, stock_quantity: Number(product.stock_quantity) });
+          saveCart();
           updateCartCount();
           showToast(product.name + " added to your cart.");
+          return;
+        }
+        const quoteButton = event.target.closest("[data-quote-product]");
+        if (quoteButton) {
+          const product = state.products.find(function (item) { return String(item.id) === quoteButton.dataset.quoteProduct; });
+          if (!product) return;
+          openServiceDialog("general", "", "Bulk / Technician Quote request for " + product.name + " (" + formatKes(product.price_kes) + " each). Please advise on quantity, availability, and bulk pricing.");
           return;
         }
         if (event.target.closest("#open-cart, #shop-cart")) {
@@ -1196,6 +1263,7 @@
           if (nextQuantity < 1) state.cart.delete(quantityButton.dataset.id);
           else if (nextQuantity <= Math.min(item.stock_quantity, 20)) item.quantity = nextQuantity;
           else showToast("That’s the available quantity currently listed.");
+          saveCart();
           updateCartCount();
           renderCart();
           return;
@@ -1203,6 +1271,7 @@
         const removeButton = event.target.closest("[data-remove]");
         if (removeButton) {
           state.cart.delete(removeButton.dataset.remove);
+          saveCart();
           updateCartCount();
           renderCart();
           return;
@@ -1442,6 +1511,7 @@
           });
           status.textContent = result.message + " Reference: " + result.order_reference;
           state.cart.clear();
+          saveCart();
           updateCartCount();
           renderCart();
           orderForm.reset();
@@ -1455,7 +1525,6 @@
         }
       });
 
-      categoryFilter.addEventListener("change", renderProducts);
       document.getElementById("menu-button").addEventListener("click", function () {
         const nav = document.getElementById("site-nav");
         const isOpen = nav.classList.toggle("open");
