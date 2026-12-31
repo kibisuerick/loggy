@@ -73,6 +73,79 @@ function admin_ensure_job_schema(PDO $pdo): void
 
 admin_ensure_job_schema($pdo);
 
+function admin_staff_list(PDO $pdo): array
+{
+    $statement = $pdo->prepare(
+        'SELECT id, full_name, email, phone, role, assigned_zone, is_active, last_login_at, created_at
+         FROM admin_users
+         ORDER BY created_at DESC, id DESC'
+    );
+    $statement->execute();
+    return $statement->fetchAll();
+}
+
+function admin_staff_fields(array $body, bool $passwordRequired): array
+{
+    $fullName = api_text($body, 'full_name', 100, true);
+    $email = api_text($body, 'email', 150, true);
+    $phone = api_text($body, 'phone', 30);
+    $role = api_text($body, 'role', 32, true);
+    $assignedZone = api_text($body, 'assigned_zone', 100, true);
+
+    if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+        api_respond(['error' => 'Enter a valid email address.'], 422);
+    }
+    $email = strtolower($email);
+    if ($phone !== null) {
+        $digits = preg_replace('/\D/', '', $phone);
+        if (!preg_match('/^\+?[0-9().\-\s]{7,30}$/D', $phone)
+            || strlen((string) $digits) < 7
+            || strlen((string) $digits) > 15) {
+            api_respond(['error' => 'Enter a valid phone number.'], 422);
+        }
+    }
+
+    if (!in_array($role, ['super_admin', 'sales_billing', 'technician'], true)) {
+        api_respond(['error' => 'Choose a valid staff role.'], 422);
+    }
+    if (!in_array($assignedZone, ['All', 'Ongata Rongai', 'Wangige', 'Bungoma'], true)) {
+        api_respond(['error' => 'Choose a valid assigned zone.'], 422);
+    }
+
+    $password = $body['password'] ?? null;
+    if ($passwordRequired || ($password !== null && $password !== '')) {
+        if (!is_string($password)
+            || mb_strlen($password) < 8
+            || mb_strlen($password) > 255) {
+            api_respond(['error' => 'Password must be between 8 and 255 characters.'], 422);
+        }
+    } elseif ($password !== null && !is_string($password)) {
+        api_respond(['error' => 'Password must be text.'], 422);
+    }
+
+    return [
+        'full_name' => $fullName,
+        'email' => $email,
+        'phone' => $phone,
+        'role' => $role,
+        'assigned_zone' => $assignedZone,
+        'password' => is_string($password) && $password !== '' ? $password : null,
+    ];
+}
+
+function admin_email_in_use(PDO $pdo, string $email, ?int $excludeId = null): bool
+{
+    $statement = $excludeId === null
+        ? $pdo->prepare('SELECT id FROM admin_users WHERE email = :email LIMIT 1')
+        : $pdo->prepare('SELECT id FROM admin_users WHERE email = :email AND id <> :id LIMIT 1');
+    $parameters = ['email' => $email];
+    if ($excludeId !== null) {
+        $parameters['id'] = $excludeId;
+    }
+    $statement->execute($parameters);
+    return $statement->fetchColumn() !== false;
+}
+
 function admin_dashboard_data(PDO $pdo, array $adminUser): array
 {
     $isTechnician = $adminUser['role'] === 'technician';
@@ -221,6 +294,10 @@ $actionRoles = [
     'assign_technician' => ['super_admin', 'sales_billing'],
     'update_payment_status' => ['super_admin', 'sales_billing'],
     'update_job' => ['super_admin', 'sales_billing', 'technician'],
+    'list_users' => ['super_admin'],
+    'create_user' => ['super_admin'],
+    'update_user' => ['super_admin'],
+    'toggle_user_status' => ['super_admin'],
     'create_plan' => ['super_admin'],
     'update_plan' => ['super_admin'],
     'delete_plan' => ['super_admin'],
@@ -246,6 +323,101 @@ require_role($actionRoles[$action]);
 
 if (!auth_require_csrf(is_string($body['csrf_token'] ?? null) ? $body['csrf_token'] : null)) {
     api_respond(['error' => 'Your session has expired. Refresh the page and try again.'], 403);
+}
+
+if ($action === 'list_users') {
+    api_respond(['users' => admin_staff_list($pdo)]);
+}
+
+if ($action === 'create_user') {
+    $fields = admin_staff_fields($body, true);
+    if (admin_email_in_use($pdo, $fields['email'])) {
+        api_respond(['error' => 'An account already uses that email address.'], 409);
+    }
+    $fields['password_hash'] = password_hash($fields['password'], PASSWORD_DEFAULT);
+    unset($fields['password']);
+    $create = $pdo->prepare(
+        'INSERT INTO admin_users (full_name, email, phone, role, assigned_zone, password_hash, is_active)
+         VALUES (:full_name, :email, :phone, :role, :assigned_zone, :password_hash, 1)'
+    );
+    try {
+        $create->execute($fields);
+    } catch (PDOException $exception) {
+        if ($exception->getCode() === '23000') {
+            api_respond(['error' => 'An account already uses that email address.'], 409);
+        }
+        throw $exception;
+    }
+    api_respond(['message' => 'Staff account created.', 'id' => (int) $pdo->lastInsertId()], 201);
+}
+
+if ($action === 'update_user') {
+    $userId = $body['id'] ?? null;
+    if (!filter_var($userId, FILTER_VALIDATE_INT) || (int) $userId < 1) {
+        api_respond(['error' => 'Choose a valid staff account.'], 422);
+    }
+    $userId = (int) $userId;
+    $fields = admin_staff_fields($body, false);
+    $existing = $pdo->prepare(
+        'SELECT id FROM admin_users WHERE id = :id LIMIT 1'
+    );
+    $existing->execute(['id' => $userId]);
+    $existingUser = $existing->fetch();
+    if ($existingUser === false) {
+        api_respond(['error' => 'That staff account could not be found.'], 404);
+    }
+    if (admin_email_in_use($pdo, $fields['email'], $userId)) {
+        api_respond(['error' => 'An account already uses that email address.'], 409);
+    }
+    if ($userId === (int) $adminUser['id']
+        && $adminUser['role'] === 'super_admin'
+        && $fields['role'] !== 'super_admin') {
+        api_respond(['error' => 'You cannot demote your own Super Admin account.'], 403);
+    }
+
+    $sql = 'UPDATE admin_users
+            SET full_name = :full_name, email = :email, phone = :phone,
+                role = :role, assigned_zone = :assigned_zone';
+    $newPassword = $fields['password'];
+    if ($newPassword !== null) {
+        $sql .= ', password_hash = :password_hash';
+    }
+    $sql .= ' WHERE id = :id';
+    unset($fields['password']);
+    $fields['id'] = $userId;
+    $update = $pdo->prepare($sql);
+    if ($newPassword !== null) {
+        $fields['password_hash'] = password_hash($newPassword, PASSWORD_DEFAULT);
+    }
+    $update->execute($fields);
+    api_respond(['message' => 'Staff account updated.']);
+}
+
+if ($action === 'toggle_user_status') {
+    $userId = $body['id'] ?? null;
+    $isActive = $body['is_active'] ?? null;
+    if (is_bool($isActive)) {
+        $isActive = (int) $isActive;
+    }
+    if (!filter_var($userId, FILTER_VALIDATE_INT) || (int) $userId < 1
+        || !in_array($isActive, [0, 1, '0', '1'], true)) {
+        api_respond(['error' => 'Choose a valid staff account status.'], 422);
+    }
+    $userId = (int) $userId;
+    $isActive = (int) $isActive;
+    if ($userId === (int) $adminUser['id'] && $isActive === 0) {
+        api_respond(['error' => 'You cannot deactivate your own Super Admin account.'], 403);
+    }
+    $toggle = $pdo->prepare('UPDATE admin_users SET is_active = :is_active WHERE id = :id');
+    $toggle->execute(['is_active' => $isActive, 'id' => $userId]);
+    if ($toggle->rowCount() === 0) {
+        $exists = $pdo->prepare('SELECT id FROM admin_users WHERE id = :id');
+        $exists->execute(['id' => $userId]);
+        if ($exists->fetchColumn() === false) {
+            api_respond(['error' => 'That staff account could not be found.'], 404);
+        }
+    }
+    api_respond(['message' => $isActive ? 'Staff account activated.' : 'Staff account deactivated.']);
 }
 
 if ($action === 'assign_technician') {
