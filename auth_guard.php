@@ -135,6 +135,49 @@ function has_role(array $roles): bool
     return $user !== null && in_array($user['role'], $roles, true);
 }
 
+function require_role(array $allowed_roles): array
+{
+    $user = current_user();
+    if ($user !== null && in_array($user['role'], $allowed_roles, true)) {
+        return $user;
+    }
+
+    http_response_code(403);
+    $scriptName = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+    $isApiRequest = strpos($scriptName, '/api/') !== false;
+    if ($isApiRequest && function_exists('api_respond')) {
+        api_respond(['error' => 'You do not have permission to perform this action.'], 403);
+    }
+
+    if ($isApiRequest) {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['error' => 'You do not have permission to perform this action.']);
+        exit;
+    }
+
+    header('Content-Type: text/html; charset=utf-8');
+    echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Access Denied</title></head><body><main><h1>Access denied</h1><p>You do not have permission to view this page.</p><p><a href="admin.php">Return to the team workspace</a></p></main></body></html>';
+    exit;
+}
+
+function can_access(string $permission): bool
+{
+    $permissions = [
+        'manage_pricing' => ['super_admin'],
+        'manage_plans' => ['super_admin'],
+        'manage_products' => ['super_admin'],
+        'manage_site_settings' => ['super_admin'],
+        'delete_records' => ['super_admin'],
+        'verify_payments' => ['super_admin', 'sales_billing'],
+        'inquiry_triage' => ['super_admin', 'sales_billing'],
+        'assign_technicians' => ['super_admin', 'sales_billing'],
+        'update_field_jobs' => ['super_admin', 'sales_billing', 'technician'],
+    ];
+    $allowedRoles = $permissions[$permission] ?? [];
+
+    return $allowedRoles !== [] && has_role($allowedRoles);
+}
+
 function auth_csrf_token(): string
 {
     if (!isset($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {

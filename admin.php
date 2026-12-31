@@ -4,7 +4,19 @@ declare(strict_types=1);
 
 require __DIR__ . '/auth_guard.php';
 $adminUser = require_login();
-$roleLabel = ucwords(str_replace('_', ' ', (string) $adminUser['role']));
+$roleLabels = [
+    'super_admin' => 'Super Admin',
+    'sales_billing' => 'Sales & Billing',
+    'technician' => 'Technician',
+];
+$roleLabel = $roleLabels[$adminUser['role']] ?? 'Team Member';
+if ($adminUser['role'] === 'technician' && !empty($adminUser['assigned_zone'])) {
+    $roleLabel .= ' — ' . $adminUser['assigned_zone'];
+}
+$isTechnician = $adminUser['role'] === 'technician';
+$canTriage = can_access('inquiry_triage');
+$canAssignTechnicians = can_access('assign_technicians');
+$canUpdateFieldJobs = can_access('update_field_jobs');
 ?>
 <!doctype html>
 <html lang="en">
@@ -59,6 +71,12 @@ $roleLabel = ucwords(str_replace('_', ' ', (string) $adminUser['role']));
     .record-status button, .primary-button { min-height: 37px; border: 0; border-radius: 9px; padding: 0 12px; background: var(--blue); color: white; font-size: .75rem; font-weight: 750; cursor: pointer; }
     .record-status button:hover, .primary-button:hover { background: #2445c7; }
     .record-status button:disabled, .primary-button:disabled { opacity: .6; cursor: wait; }
+    .job-controls, .assignment-controls { display: grid; gap: 7px; margin-top: 10px; }
+    .job-controls select, .job-controls textarea, .assignment-controls select { width: 100%; min-height: 37px; border: 1px solid var(--line); border-radius: 9px; padding: 8px 9px; background: white; color: var(--ink); font: inherit; font-size: .75rem; }
+    .job-controls textarea { min-height: 74px; resize: vertical; }
+    .job-controls button, .assignment-controls button { min-height: 34px; border: 0; border-radius: 9px; padding: 0 10px; background: #e8edff; color: #354fb5; font-size: .72rem; font-weight: 750; cursor: pointer; }
+    .record-meta { margin-top: 7px; color: var(--muted); font-size: .72rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .record-meta strong { color: var(--ink); }
     .status-pill { display: inline-flex; width: fit-content; align-items: center; border-radius: 999px; padding: 4px 9px; background: #f1f3f8; color: #59647a; font-size: .65rem; font-weight: 800; text-transform: capitalize; }
     .status-pill.pending { background: #fff3d8; color: var(--amber); }
     .status-pill.contacted { background: #e8edff; color: #354fb5; }
@@ -89,24 +107,33 @@ $roleLabel = ucwords(str_replace('_', ' ', (string) $adminUser['role']));
 
   <main id="dashboard-view">
     <div class="page-heading">
-      <div><p class="eyebrow">Your team workspace</p><h1>Customer requests</h1><p>Here is what has come in so far. Review service requests and gear orders, then update each one as your team follows through.</p></div>
+      <div><p class="eyebrow">Your team workspace</p><h1><?= $isTechnician ? 'My Field Installations' : 'Customer requests' ?></h1><p><?= $isTechnician ? 'Review your assigned and zone-matched field jobs, then save installation progress and notes.' : 'Review service requests and gear orders, then update each one as your team follows through.' ?></p></div>
     </div>
+    <?php if (!$isTechnician): ?>
     <div class="summary-grid" id="summary-grid" aria-live="polite"></div>
+    <?php endif; ?>
     <p class="notice" id="dashboard-error" role="alert" hidden></p>
     <section class="section-card" aria-labelledby="inquiries-heading">
-      <div class="section-head"><h2 id="inquiries-heading">Service requests</h2><span id="inquiry-count"></span></div>
+      <div class="section-head"><h2 id="inquiries-heading"><?= $isTechnician ? 'Field jobs' : 'Service requests' ?></h2><span id="inquiry-count"></span></div>
       <div class="records" id="inquiry-records" aria-live="polite"></div>
     </section>
+    <?php if (!$isTechnician): ?>
     <section class="section-card" aria-labelledby="orders-heading">
       <div class="section-head"><h2 id="orders-heading">Gear orders</h2><span id="order-count"></span></div>
       <div class="records" id="order-records" aria-live="polite"></div>
     </section>
+    <?php endif; ?>
   </main>
 
   <script>
     (function () {
       "use strict";
-      const state = { csrfToken: "" };
+      const state = { csrfToken: "", technicians: [] };
+      const currentRole = <?= json_encode($adminUser['role'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
+      const canTriage = <?= $canTriage ? 'true' : 'false' ?>;
+      const canAssignTechnicians = <?= $canAssignTechnicians ? 'true' : 'false' ?>;
+      const canUpdateFieldJobs = <?= $canUpdateFieldJobs ? 'true' : 'false' ?>;
+      const canVerifyPayments = <?= can_access('verify_payments') ? 'true' : 'false' ?>;
 
       function escapeHtml(value) {
         return String(value == null ? "" : value).replace(/[&<>"']/g, function (character) {
@@ -140,8 +167,35 @@ $roleLabel = ucwords(str_replace('_', ' ', (string) $adminUser['role']));
           return '<option value="' + item + '"' + (item === status ? " selected" : "") + ">" + item[0].toUpperCase() + item.slice(1) + "</option>";
         }).join("");
         return '<div class="record-status"><span class="status-pill ' + escapeHtml(status) + '">' + escapeHtml(status) + '</span>' +
-          '<select aria-label="Choose a status"><option value="">Choose a status…</option>' + options + '</select>' +
+          '<select class="general-status-select" aria-label="Choose a status"><option value="">Choose a status…</option>' + options + '</select>' +
           '<button type="button" data-update="' + escapeHtml(action) + '" data-id="' + escapeHtml(id) + '">Save update</button></div>';
+      }
+
+      function jobControls(item, recordType, technicianMode) {
+        if (!canUpdateFieldJobs) return "";
+        const statuses = technicianMode
+          ? ["Scheduled", "In Progress", "Installed / Completed"]
+          : ["Pending", "Scheduled", "In Progress", "Installed / Completed", "Cancelled"];
+        const hasCurrentStatus = statuses.indexOf(item.job_status) !== -1;
+        const options = statuses.map(function (status) {
+          return '<option value="' + escapeHtml(status) + '"' + (status === item.job_status ? " selected" : "") + ">" + escapeHtml(status) + "</option>";
+        }).join("");
+        return '<div class="job-controls">' +
+          '<select class="job-status-select" aria-label="Field job status">' +
+          (hasCurrentStatus ? "" : '<option value="" selected>Choose a field status</option>') + options + '</select>' +
+          '<textarea class="technician-notes" maxlength="5000" aria-label="Technician field notes" placeholder="Field notes (cable meters, splitter details, etc.)">' + escapeHtml(item.technician_notes || "") + '</textarea>' +
+          '<button type="button" data-job-update data-id="' + escapeHtml(item.id) + '" data-record-type="' + recordType + '">Save field update</button></div>';
+      }
+
+      function assignmentControls(item, recordType) {
+        if (!canAssignTechnicians) return "";
+        const options = ['<option value="">Unassigned</option>'].concat(state.technicians.map(function (technician) {
+          const selected = String(technician.id) === String(item.assigned_technician_id || "");
+          return '<option value="' + escapeHtml(technician.id) + '"' + (selected ? " selected" : "") + ">" +
+            escapeHtml(technician.full_name) + (technician.assigned_zone ? " — " + escapeHtml(technician.assigned_zone) : "") + "</option>";
+        })).join("");
+        return '<div class="assignment-controls"><select class="technician-select" aria-label="Assign technician">' + options + '</select>' +
+          '<button type="button" data-assign-tech data-id="' + escapeHtml(item.id) + '" data-record-type="' + recordType + '">Save assignment</button></div>';
       }
 
       function renderInquiries(inquiries) {
@@ -155,13 +209,31 @@ $roleLabel = ucwords(str_replace('_', ' ', (string) $adminUser['role']));
         records.innerHTML = inquiries.map(function (item) {
           const service = String(item.service_type || "").replace(/_/g, " ");
           const packageName = item.package_name ? " · " + item.package_name : "";
+          if (currentRole === "technician") {
+            const zone = [item.coverage_area, item.area].filter(Boolean).join(" · ") || "No location shared";
+            const phoneDigits = String(item.phone || "").replace(/\D/g, "");
+            const whatsapp = phoneDigits ? ' · <a href="https://wa.me/' + escapeHtml(phoneDigits) + '" target="_blank" rel="noopener">WhatsApp</a>' : "";
+            return '<article class="record"><div class="record-main"><strong>' + escapeHtml(item.customer_name) + '</strong><small>' +
+              escapeHtml(service + packageName) + '</small><small>' + escapeHtml(dateLabel(item.created_at)) + '</small></div>' +
+              '<div class="record-contact"><a href="tel:' + escapeHtml(item.phone) + '">' + escapeHtml(item.phone) + '</a>' + whatsapp + '</div>' +
+              '<div class="record-context"><div><strong>Zone / neighborhood:</strong> ' + escapeHtml(zone) + '</div>' +
+              '<div class="record-meta"><strong>Router:</strong> ' + escapeHtml(item.installation_option || "N/A") + '</div>' +
+              '<div class="record-meta"><strong>Job status:</strong> ' + escapeHtml(item.job_status || "Pending") + '</div></div>' +
+              jobControls(item, "inquiry", true) + "</article>";
+          }
           const message = item.message ? '<details><summary>Read customer note</summary><p>' + escapeHtml(item.message) + "</p></details>" : "";
           const mpesa = item.mpesa_reference ? '<small>M-PESA code: ' + escapeHtml(item.mpesa_reference) + "</small>" : "";
           const location = [item.coverage_area, item.area].filter(Boolean).join(" · ") || item.location || "No location shared";
+          const savedNotes = currentRole === "super_admin" && item.technician_notes
+            ? '<details><summary>View technician field notes</summary><p>' + escapeHtml(item.technician_notes) + "</p></details>"
+            : "";
           return '<article class="record"><div class="record-main"><strong>' + escapeHtml(item.customer_name) + '</strong><small>' + escapeHtml(service) + escapeHtml(packageName) + '</small><small>' + escapeHtml(dateLabel(item.created_at)) + '</small></div>' +
             '<div class="record-contact"><a href="tel:' + escapeHtml(item.phone) + '">' + escapeHtml(item.phone) + '</a>' + (item.email ? '<small><a href="mailto:' + escapeHtml(item.email) + '">' + escapeHtml(item.email) + "</a></small>" : "") + '</div>' +
-            '<div class="record-context">' + escapeHtml(location) + mpesa + message + "</div>" +
-            statusSelect(item.status, item.id, "update_inquiry") + "</article>";
+            '<div class="record-context">' + escapeHtml(location) + mpesa + message + savedNotes +
+            '<div class="record-meta"><strong>Field job:</strong> ' + escapeHtml(item.job_status || "Pending") +
+            (item.technician_name ? " — " + escapeHtml(item.technician_name) : "") + "</div>" +
+            assignmentControls(item, "inquiry") + jobControls(item, "inquiry", false) + "</div>" +
+            (canTriage ? statusSelect(item.status, item.id, "update_inquiry") : "") + "</article>";
         }).join("");
       }
 
@@ -182,24 +254,43 @@ $roleLabel = ucwords(str_replace('_', ' ', (string) $adminUser['role']));
           const payment = '<small>Payment: ' + escapeHtml(paymentMethod) + "</small>";
           const mpesa = item.mpesa_reference ? '<small>M-PESA code: ' + escapeHtml(item.mpesa_reference) + "</small>" : "";
           const delivery = [item.coverage_area, item.delivery_address].filter(Boolean).join(" — ") || item.delivery_location;
+          const paymentStatuses = ["Verified Paid", "Invalid Code", "Unpaid / Pay on Delivery"];
+          const paymentOptions = paymentStatuses.map(function (status) {
+            return '<option value="' + escapeHtml(status) + '"' + (item.payment_status === status ? " selected" : "") + ">" + escapeHtml(status) + "</option>";
+          }).join("");
+          const paymentControl = canVerifyPayments
+            ? '<div class="record-status"><select class="payment-status-select" aria-label="Payment verification status">' +
+              (paymentStatuses.indexOf(item.payment_status) === -1 ? '<option value="" selected>Choose payment status</option>' : "") + paymentOptions + '</select>' +
+              '<button type="button" data-payment-update data-id="' + escapeHtml(item.id) + '">Save payment status</button></div>'
+            : "";
+          const savedJobNotes = currentRole === "super_admin" && item.technician_notes
+            ? '<details><summary>View technician field notes</summary><p>' + escapeHtml(item.technician_notes) + "</p></details>"
+            : "";
           return '<article class="record"><div class="record-main"><strong>' + escapeHtml(item.customer_name) + '</strong><small>' + escapeHtml(item.order_reference) + '</small><small>' + escapeHtml(dateLabel(item.created_at)) + '</small></div>' +
             '<div class="record-contact"><a href="tel:' + escapeHtml(item.phone) + '">' + escapeHtml(item.phone) + '</a>' + (item.email ? '<small><a href="mailto:' + escapeHtml(item.email) + '">' + escapeHtml(item.email) + "</a></small>" : "") + '</div>' +
-            '<div class="record-context">' + escapeHtml(delivery || "No delivery details shared") + payment + mpesa + (products ? "<small>" + products + "</small>" : "") + notes + "</div>" +
-            statusSelect(item.status, item.id, "update_order") + "</article>";
+            '<div class="record-context">' + escapeHtml(delivery || "No delivery details shared") + payment + mpesa + (products ? "<small>" + products + "</small>" : "") + notes +
+            '<div class="record-meta"><strong>Field job:</strong> ' + escapeHtml(item.job_status || "Pending") +
+            (item.technician_name ? " — " + escapeHtml(item.technician_name) : "") + "</div>" + savedJobNotes + "</div>" +
+            assignmentControls(item, "order") + jobControls(item, "order", false) +
+            (canTriage ? statusSelect(item.status, item.id, "update_order") : "") + paymentControl + "</article>";
         }).join("");
       }
 
       function renderDashboard(data) {
         const inquiries = data.inquiries || [];
         const orders = data.orders || [];
+        state.technicians = data.technicians || [];
         const pending = inquiries.filter(function (item) { return item.status === "pending"; }).length +
           orders.filter(function (item) { return item.status === "pending"; }).length;
-        document.getElementById("summary-grid").innerHTML =
-          '<div class="summary-card"><span>Awaiting follow-up</span><strong>' + pending + "</strong></div>" +
-          '<div class="summary-card"><span>Service requests</span><strong>' + inquiries.length + (inquiries.length === 200 ? "+" : "") + "</strong></div>" +
-          '<div class="summary-card"><span>Gear orders</span><strong>' + orders.length + (orders.length === 200 ? "+" : "") + "</strong></div>";
+        const summary = document.getElementById("summary-grid");
+        if (summary) {
+          summary.innerHTML =
+            '<div class="summary-card"><span>Awaiting follow-up</span><strong>' + pending + "</strong></div>" +
+            '<div class="summary-card"><span>Service requests</span><strong>' + inquiries.length + (inquiries.length === 200 ? "+" : "") + "</strong></div>" +
+            '<div class="summary-card"><span>Gear orders</span><strong>' + orders.length + (orders.length === 200 ? "+" : "") + "</strong></div>";
+        }
         renderInquiries(inquiries);
-        renderOrders(orders);
+        if (document.getElementById("order-records")) renderOrders(orders);
       }
 
       async function loadDashboard() {
@@ -219,26 +310,47 @@ $roleLabel = ucwords(str_replace('_', ' ', (string) $adminUser['role']));
       }
 
       document.addEventListener("click", async function (event) {
-        const button = event.target.closest("[data-update]");
+        const button = event.target.closest("[data-update], [data-assign-tech], [data-job-update], [data-payment-update]");
         if (!button) return;
         const record = button.closest(".record");
-        const status = record.querySelector("select").value;
-        if (!status) {
-          document.getElementById("dashboard-error").textContent = "Choose a status before saving this update.";
-          document.getElementById("dashboard-error").hidden = false;
-          return;
+        let requestBody = { id: button.dataset.id, csrf_token: state.csrfToken };
+        if (button.hasAttribute("data-update")) {
+          requestBody.action = button.dataset.update;
+          requestBody.status = record.querySelector(".general-status-select").value;
+          if (!requestBody.status) {
+            document.getElementById("dashboard-error").textContent = "Choose a status before saving this update.";
+            document.getElementById("dashboard-error").hidden = false;
+            return;
+          }
+        } else if (button.hasAttribute("data-assign-tech")) {
+          requestBody.action = "assign_technician";
+          requestBody.record_type = button.dataset.recordType;
+          requestBody.assigned_technician_id = record.querySelector(".technician-select").value;
+        } else if (button.hasAttribute("data-job-update")) {
+          requestBody.action = "update_job";
+          requestBody.record_type = button.dataset.recordType;
+          requestBody.job_status = record.querySelector(".job-status-select").value;
+          requestBody.technician_notes = record.querySelector(".technician-notes").value;
+          if (!requestBody.job_status) {
+            document.getElementById("dashboard-error").textContent = "Choose a field job status before saving.";
+            document.getElementById("dashboard-error").hidden = false;
+            return;
+          }
+        } else {
+          requestBody.action = "update_payment_status";
+          requestBody.payment_status = record.querySelector(".payment-status-select").value;
+          if (!requestBody.payment_status) {
+            document.getElementById("dashboard-error").textContent = "Choose a payment status before saving.";
+            document.getElementById("dashboard-error").hidden = false;
+            return;
+          }
         }
         button.disabled = true;
         try {
           await apiRequest({
             method: "POST",
             headers: { "Content-Type": "application/json", "Accept": "application/json" },
-            body: JSON.stringify({
-              action: button.dataset.update,
-              id: button.dataset.id,
-              status: status,
-              csrf_token: state.csrfToken
-            })
+            body: JSON.stringify(requestBody)
           });
           await loadDashboard();
         } catch (error) {

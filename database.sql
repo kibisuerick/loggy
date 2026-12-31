@@ -116,14 +116,21 @@ CREATE TABLE IF NOT EXISTS service_inquiries (
     internet_plan_id BIGINT UNSIGNED NULL,
     mpesa_reference VARCHAR(32) NULL,
     message TEXT NULL,
+    assigned_technician_id INT NULL,
+    job_status VARCHAR(40) NOT NULL DEFAULT 'Pending',
+    technician_notes TEXT NULL,
     status ENUM('pending', 'contacted', 'completed') NOT NULL DEFAULT 'pending',
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     KEY idx_service_inquiries_status_created (status, created_at),
     KEY idx_service_inquiries_type (service_type),
+    KEY idx_service_inquiries_technician (assigned_technician_id),
     CONSTRAINT fk_service_inquiries_plan
         FOREIGN KEY (internet_plan_id) REFERENCES internet_plans (id)
+        ON DELETE SET NULL,
+    CONSTRAINT fk_service_inquiries_technician
+        FOREIGN KEY (assigned_technician_id) REFERENCES admin_users (id)
         ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -159,6 +166,81 @@ PREPARE area_column_statement FROM @area_column_migration;
 EXECUTE area_column_statement;
 DEALLOCATE PREPARE area_column_statement;
 
+SET @inquiry_technician_column_exists = (
+    SELECT COUNT(*) FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'service_inquiries'
+      AND COLUMN_NAME = 'assigned_technician_id'
+);
+SET @inquiry_technician_column_migration = IF(
+    @inquiry_technician_column_exists = 0,
+    'ALTER TABLE service_inquiries ADD COLUMN assigned_technician_id INT NULL',
+    'SELECT 1'
+);
+PREPARE inquiry_technician_column_statement FROM @inquiry_technician_column_migration;
+EXECUTE inquiry_technician_column_statement;
+DEALLOCATE PREPARE inquiry_technician_column_statement;
+
+SET @inquiry_job_status_column_exists = (
+    SELECT COUNT(*) FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'service_inquiries'
+      AND COLUMN_NAME = 'job_status'
+);
+SET @inquiry_job_status_column_migration = IF(
+    @inquiry_job_status_column_exists = 0,
+    'ALTER TABLE service_inquiries ADD COLUMN job_status VARCHAR(40) NOT NULL DEFAULT ''Pending''',
+    'SELECT 1'
+);
+PREPARE inquiry_job_status_column_statement FROM @inquiry_job_status_column_migration;
+EXECUTE inquiry_job_status_column_statement;
+DEALLOCATE PREPARE inquiry_job_status_column_statement;
+
+SET @inquiry_technician_notes_column_exists = (
+    SELECT COUNT(*) FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'service_inquiries'
+      AND COLUMN_NAME = 'technician_notes'
+);
+SET @inquiry_technician_notes_column_migration = IF(
+    @inquiry_technician_notes_column_exists = 0,
+    'ALTER TABLE service_inquiries ADD COLUMN technician_notes TEXT NULL',
+    'SELECT 1'
+);
+PREPARE inquiry_technician_notes_column_statement FROM @inquiry_technician_notes_column_migration;
+EXECUTE inquiry_technician_notes_column_statement;
+DEALLOCATE PREPARE inquiry_technician_notes_column_statement;
+
+SET @inquiry_technician_index_exists = (
+    SELECT COUNT(*) FROM information_schema.STATISTICS
+    WHERE TABLE_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'service_inquiries'
+      AND INDEX_NAME = 'idx_service_inquiries_technician'
+);
+SET @inquiry_technician_index_migration = IF(
+    @inquiry_technician_index_exists = 0,
+    'ALTER TABLE service_inquiries ADD KEY idx_service_inquiries_technician (assigned_technician_id)',
+    'SELECT 1'
+);
+PREPARE inquiry_technician_index_statement FROM @inquiry_technician_index_migration;
+EXECUTE inquiry_technician_index_statement;
+DEALLOCATE PREPARE inquiry_technician_index_statement;
+
+SET @inquiry_technician_fk_exists = (
+    SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS
+    WHERE CONSTRAINT_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'service_inquiries'
+      AND CONSTRAINT_NAME = 'fk_service_inquiries_technician'
+);
+SET @inquiry_technician_fk_migration = IF(
+    @inquiry_technician_fk_exists = 0,
+    'ALTER TABLE service_inquiries ADD CONSTRAINT fk_service_inquiries_technician FOREIGN KEY (assigned_technician_id) REFERENCES admin_users (id) ON DELETE SET NULL',
+    'SELECT 1'
+);
+PREPARE inquiry_technician_fk_statement FROM @inquiry_technician_fk_migration;
+EXECUTE inquiry_technician_fk_statement;
+DEALLOCATE PREPARE inquiry_technician_fk_statement;
+
 CREATE TABLE IF NOT EXISTS coverage_neighborhoods (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     coverage_area VARCHAR(190) NOT NULL,
@@ -181,14 +263,22 @@ CREATE TABLE IF NOT EXISTS `orders` (
     coverage_area VARCHAR(80) NULL,
     delivery_address VARCHAR(500) NULL,
     notes TEXT NULL,
+    assigned_technician_id INT NULL,
+    job_status VARCHAR(40) NOT NULL DEFAULT 'Pending',
+    technician_notes TEXT NULL,
     payment_method ENUM('mpesa', 'pay_on_delivery') NOT NULL DEFAULT 'mpesa',
     mpesa_reference VARCHAR(32) NULL,
+    payment_status VARCHAR(40) NOT NULL DEFAULT 'Pending Verification',
     status ENUM('pending', 'contacted', 'completed') NOT NULL DEFAULT 'pending',
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     UNIQUE KEY uq_orders_reference (order_reference),
-    KEY idx_orders_status_created (status, created_at)
+    KEY idx_orders_status_created (status, created_at),
+    KEY idx_orders_technician (assigned_technician_id),
+    CONSTRAINT fk_orders_technician
+        FOREIGN KEY (assigned_technician_id) REFERENCES admin_users (id)
+        ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET @orders_coverage_area_column_exists = (
@@ -222,6 +312,100 @@ SET @orders_delivery_address_column_migration = IF(
 PREPARE orders_delivery_address_column_statement FROM @orders_delivery_address_column_migration;
 EXECUTE orders_delivery_address_column_statement;
 DEALLOCATE PREPARE orders_delivery_address_column_statement;
+
+SET @orders_technician_column_exists = (
+    SELECT COUNT(*) FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'orders'
+      AND COLUMN_NAME = 'assigned_technician_id'
+);
+SET @orders_technician_column_migration = IF(
+    @orders_technician_column_exists = 0,
+    'ALTER TABLE `orders` ADD COLUMN assigned_technician_id INT NULL',
+    'SELECT 1'
+);
+PREPARE orders_technician_column_statement FROM @orders_technician_column_migration;
+EXECUTE orders_technician_column_statement;
+DEALLOCATE PREPARE orders_technician_column_statement;
+
+SET @orders_job_status_column_exists = (
+    SELECT COUNT(*) FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'orders'
+      AND COLUMN_NAME = 'job_status'
+);
+SET @orders_job_status_column_migration = IF(
+    @orders_job_status_column_exists = 0,
+    'ALTER TABLE `orders` ADD COLUMN job_status VARCHAR(40) NOT NULL DEFAULT ''Pending''',
+    'SELECT 1'
+);
+PREPARE orders_job_status_column_statement FROM @orders_job_status_column_migration;
+EXECUTE orders_job_status_column_statement;
+DEALLOCATE PREPARE orders_job_status_column_statement;
+
+SET @orders_technician_notes_column_exists = (
+    SELECT COUNT(*) FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'orders'
+      AND COLUMN_NAME = 'technician_notes'
+);
+SET @orders_technician_notes_column_migration = IF(
+    @orders_technician_notes_column_exists = 0,
+    'ALTER TABLE `orders` ADD COLUMN technician_notes TEXT NULL',
+    'SELECT 1'
+);
+PREPARE orders_technician_notes_column_statement FROM @orders_technician_notes_column_migration;
+EXECUTE orders_technician_notes_column_statement;
+DEALLOCATE PREPARE orders_technician_notes_column_statement;
+
+SET @orders_payment_status_column_exists = (
+    SELECT COUNT(*) FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'orders'
+      AND COLUMN_NAME = 'payment_status'
+);
+SET @orders_payment_status_column_migration = IF(
+    @orders_payment_status_column_exists = 0,
+    'ALTER TABLE `orders` ADD COLUMN payment_status VARCHAR(40) NOT NULL DEFAULT ''Pending Verification''',
+    'SELECT 1'
+);
+PREPARE orders_payment_status_column_statement FROM @orders_payment_status_column_migration;
+EXECUTE orders_payment_status_column_statement;
+DEALLOCATE PREPARE orders_payment_status_column_statement;
+UPDATE `orders`
+SET payment_status = 'Unpaid / Pay on Delivery'
+WHERE payment_method = 'pay_on_delivery'
+  AND payment_status = 'Pending Verification';
+
+SET @orders_technician_index_exists = (
+    SELECT COUNT(*) FROM information_schema.STATISTICS
+    WHERE TABLE_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'orders'
+      AND INDEX_NAME = 'idx_orders_technician'
+);
+SET @orders_technician_index_migration = IF(
+    @orders_technician_index_exists = 0,
+    'ALTER TABLE `orders` ADD KEY idx_orders_technician (assigned_technician_id)',
+    'SELECT 1'
+);
+PREPARE orders_technician_index_statement FROM @orders_technician_index_migration;
+EXECUTE orders_technician_index_statement;
+DEALLOCATE PREPARE orders_technician_index_statement;
+
+SET @orders_technician_fk_exists = (
+    SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS
+    WHERE CONSTRAINT_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'orders'
+      AND CONSTRAINT_NAME = 'fk_orders_technician'
+);
+SET @orders_technician_fk_migration = IF(
+    @orders_technician_fk_exists = 0,
+    'ALTER TABLE `orders` ADD CONSTRAINT fk_orders_technician FOREIGN KEY (assigned_technician_id) REFERENCES admin_users (id) ON DELETE SET NULL',
+    'SELECT 1'
+);
+PREPARE orders_technician_fk_statement FROM @orders_technician_fk_migration;
+EXECUTE orders_technician_fk_statement;
+DEALLOCATE PREPARE orders_technician_fk_statement;
 
 CREATE TABLE IF NOT EXISTS notification_outbox (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
